@@ -24,7 +24,7 @@ export async function generateMetadata({
   const displayTag = result?.tag ?? slug;
   return {
     title: `#${displayTag} — Record of Echoes`,
-    description: `Daftar terjemahan dengan tag "${displayTag}".`,
+    description: `Translations tagged "${displayTag}".`,
   };
 }
 
@@ -47,11 +47,11 @@ export default async function TagPage({
         className="flex flex-wrap items-center gap-2 pt-7 font-sans text-xs text-[var(--ink-faint)]"
       >
         <Link href="/" className="hover:text-[var(--ink)]">
-          Katalog
+          Catalog
         </Link>
         <span>/</span>
         <Link href="/tags" className="hover:text-[var(--ink)]">
-          Tag
+          Tags
         </Link>
         <span>/</span>
         <span className="text-[var(--ink)]">#{result.tag}</span>
@@ -66,7 +66,7 @@ export default async function TagPage({
         </div>
 
         <span className="font-mono text-xs text-[var(--ink-faint)] tabular">
-          {result.songs.length} lagu ditemukan
+          {result.songs.length} {result.songs.length === 1 ? "song" : "songs"} found
         </span>
       </section>
 

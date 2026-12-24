@@ -160,21 +160,21 @@ export default function SongList({
                 setQuery(e.target.value);
                 setCurrentPage(1);
               }}
-              placeholder="Cari judul, produser, vokalis, tag... ( / )"
-              aria-label="Cari lagu di katalog"
+              placeholder="Search title, producer, vocalist, tag... ( / )"
+              aria-label="Search catalog"
               className="w-full border-0 border-b border-[var(--rule)] bg-transparent py-1.5 font-sans text-sm text-[var(--ink)] placeholder:text-[var(--ink-faint)] focus:border-[var(--ink)] focus:outline-none"
             />
           </div>
         ) : (
           <span className="font-mono text-[11.5px] text-[var(--ink-faint)]">
-            {sorted.length} lagu
+            {sorted.length} {sorted.length === 1 ? "song" : "songs"}
           </span>
         )}
 
         <div className="flex flex-wrap items-center gap-3">
           {showSort && (
             <select
-              aria-label="Urutkan daftar lagu"
+              aria-label="Sort songs"
               value={sortBy}
               onChange={(e) => {
                 setSortBy(e.target.value as SortOption);
@@ -183,25 +183,25 @@ export default function SongList({
               className="border border-[var(--rule)] bg-transparent px-2.5 py-1.5 font-sans text-xs text-[var(--ink)] focus:border-[var(--ink)] focus:outline-none"
             >
               <option value="translated_desc" className="bg-[var(--paper)] text-[var(--ink)]">
-                Terjemahan terbaru
+                Newest translation
               </option>
               <option value="translated_asc" className="bg-[var(--paper)] text-[var(--ink)]">
-                Terjemahan terlama
+                Oldest translation
               </option>
               <option value="release_desc" className="bg-[var(--paper)] text-[var(--ink)]">
-                Rilis terbaru
+                Newest release
               </option>
               <option value="release_asc" className="bg-[var(--paper)] text-[var(--ink)]">
-                Rilis terlama
+                Oldest release
               </option>
               <option value="title_asc" className="bg-[var(--paper)] text-[var(--ink)]">
-                Judul A → Z
+                Title A → Z
               </option>
               <option value="title_desc" className="bg-[var(--paper)] text-[var(--ink)]">
-                Judul Z → A
+                Title Z → A
               </option>
               <option value="artist_asc" className="bg-[var(--paper)] text-[var(--ink)]">
-                Artis A → Z
+                Artist A → Z
               </option>
             </select>
           )}
@@ -209,7 +209,7 @@ export default function SongList({
           <div
             className="inline-flex border border-[var(--rule)]"
             role="group"
-            aria-label="Tampilan katalog"
+            aria-label="Catalog view"
           >
             <button
               type="button"
@@ -221,7 +221,7 @@ export default function SongList({
                   : "text-[var(--ink-muted)] hover:bg-[var(--paper-hover)] hover:text-[var(--ink)]"
               }`}
             >
-              Daftar
+              List
             </button>
             <button
               type="button"
@@ -233,7 +233,7 @@ export default function SongList({
                   : "text-[var(--ink-muted)] hover:bg-[var(--paper-hover)] hover:text-[var(--ink)]"
               }`}
             >
-              Galeri
+              Gallery
             </button>
           </div>
         </div>
@@ -242,7 +242,7 @@ export default function SongList({
       {/* Results */}
       {sorted.length === 0 ? (
         <p className="py-12 font-serif text-base italic text-[var(--ink-muted)]">
-          Tidak ada lagu yang cocok dengan kata kunci tersebut.
+          No songs match your search.
         </p>
       ) : layout === "list" ? (
         <ul className="m-0 list-none p-0">
@@ -328,7 +328,7 @@ export default function SongList({
           })}
         </ul>
       ) : (
-        /* Galeri mode: CD Sleeve + subtle disc-peek on hover */
+        /* Gallery mode: CD Sleeve + subtle disc-peek on hover */
         <ul className="m-0 grid list-none grid-cols-1 gap-x-6 gap-y-8 p-0 pt-7 sm:grid-cols-2 lg:grid-cols-3">
           {paginated.map((song) => {
             const thumb =
@@ -412,7 +412,7 @@ export default function SongList({
       {sorted.length > 0 && (
         <div className="mt-6 flex flex-wrap items-center justify-between gap-4 font-mono text-[11.5px] text-[var(--ink-faint)]">
           <span>
-            {startIdx}–{endIdx} dari {sorted.length} lagu
+            {startIdx}–{endIdx} of {sorted.length} {sorted.length === 1 ? "song" : "songs"}
           </span>
 
           {totalPages > 1 && (
@@ -442,7 +442,7 @@ export default function SongList({
           )}
 
           <label className="inline-flex items-center gap-2">
-            <span>Per halaman</span>
+            <span>Per page</span>
             <select
               value={pageSize}
               onChange={(e) => {

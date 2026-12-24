@@ -39,18 +39,18 @@ export async function generateMetadata({
     const artistName = slug[0].replace(/_/g, " ");
     return {
       title: `${artistName} — Record of Echoes`,
-      description: `Daftar terjemahan lagu dari ${artistName}.`,
+      description: `Translated songs by ${artistName}.`,
     };
   }
 
   const song = getSongBySlug(slug);
   if (!song) {
-    return { title: "Tidak Ditemukan — Record of Echoes" };
+    return { title: "Not Found — Record of Echoes" };
   }
 
   return {
     title: `${song.metadata.title} — ${song.metadata.artist} | Record of Echoes`,
-    description: `Terjemahan lirik ${song.metadata.title}${song.metadata.title_original ? ` (${song.metadata.title_original})` : ""} oleh ${song.metadata.artist}.`,
+    description: `Lyric translation of ${song.metadata.title}${song.metadata.title_original ? ` (${song.metadata.title_original})` : ""} by ${song.metadata.artist}.`,
   };
 }
 
@@ -79,11 +79,11 @@ export default async function CatchAllPage({
           className="flex flex-wrap items-center gap-2 pt-7 font-sans text-xs text-[var(--ink-faint)]"
         >
           <Link href="/" className="hover:text-[var(--ink)]">
-            Katalog
+            Catalog
           </Link>
           <span>/</span>
           <Link href="/artists" className="hover:text-[var(--ink)]">
-            Artis
+            Artists
           </Link>
           <span>/</span>
           <span className="text-[var(--ink)]">{artistName}</span>
@@ -92,14 +92,14 @@ export default async function CatchAllPage({
         <section className="grid grid-cols-1 items-end gap-5 border-b-[1.5px] border-[var(--rule-strong)] py-7 sm:grid-cols-[1fr_auto]">
           <div>
             <p className="mb-1.5 font-mono text-xs text-[var(--accent)]">
-              ARTIS
+              ARTIST
             </p>
             <h1 className="font-serif text-[2rem] font-medium leading-tight text-[var(--ink)] sm:text-[2.8rem]">
               {artistName}
             </h1>
           </div>
           <span className="font-mono text-xs text-[var(--ink-faint)] tabular">
-            {songs.length} lagu diterjemahkan
+            {songs.length} {songs.length === 1 ? "song" : "songs"} translated
           </span>
         </section>
 
@@ -121,7 +121,7 @@ export default async function CatchAllPage({
         className="flex flex-wrap items-center gap-2 pt-7 font-sans text-xs text-[var(--ink-faint)]"
       >
         <Link href="/" className="hover:text-[var(--ink)]">
-          Katalog
+          Catalog
         </Link>
         <span>/</span>
         <Link

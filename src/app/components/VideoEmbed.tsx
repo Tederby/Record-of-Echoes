@@ -40,7 +40,7 @@ export default function VideoEmbed({
                 type="button"
                 onClick={() => setActivated(true)}
                 className="group relative block h-full w-full cursor-pointer text-left"
-                aria-label={`Putar video ${title}`}
+                aria-label={`Play video ${title}`}
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
@@ -61,7 +61,7 @@ export default function VideoEmbed({
         </div>
         {caption && (
           <figcaption className="mt-2 flex items-center justify-between gap-2 font-mono text-[10.5px] text-[var(--ink-faint)]">
-            <span>{activated ? "Pemutar YouTube" : "Klik untuk putar MV"}</span>
+            <span>{activated ? "YouTube Player" : "Click to play MV"}</span>
             <span className="truncate">{caption}</span>
           </figcaption>
         )}
@@ -77,7 +77,7 @@ export default function VideoEmbed({
       className="inline-flex items-center gap-2 border border-[var(--rule)] bg-[var(--paper)] px-3.5 py-2 font-sans text-xs font-medium text-[var(--ink)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
     >
       <span>▶</span>
-      <span>Buka rekaman asli</span>
+      <span>Open original recording</span>
       <span>↗</span>
     </a>
   );

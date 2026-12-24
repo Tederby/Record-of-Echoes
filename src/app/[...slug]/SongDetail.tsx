@@ -153,15 +153,15 @@ export default function SongDetail({ song }: SongDetailProps) {
   const noteLanguage = targetNote ? activeLanguage : "original";
 
   const credits: { label: string; value: string | undefined }[] = [
-    { label: "Produser", value: metadata.producer || metadata.artist },
-    { label: "Vokalis", value: metadata.vocalist },
-    { label: "Lirik", value: metadata.lyricist },
-    { label: "Aransemen", value: metadata.arranger },
+    { label: "Producer", value: metadata.producer || metadata.artist },
+    { label: "Vocalist", value: metadata.vocalist },
+    { label: "Lyrics", value: metadata.lyricist },
+    { label: "Arrangement", value: metadata.arranger },
     { label: "MV", value: metadata.mv },
-    { label: "Ilustrasi", value: metadata.illustrator },
+    { label: "Illustration", value: metadata.illustrator },
     { label: "Album", value: metadata.album },
-    { label: "Rilis", value: metadata.release_date },
-    { label: "Terjemahan", value: metadata.translated_date },
+    { label: "Released", value: metadata.release_date },
+    { label: "Translated", value: metadata.translated_date },
   ];
 
   const handleCopyFull = async () => {
@@ -242,7 +242,7 @@ export default function SongDetail({ song }: SongDetailProps) {
           <div className="mb-7 flex flex-wrap items-center justify-between gap-3 border-b border-[var(--rule)] pb-3.5">
             <div className="flex flex-wrap items-center gap-2">
               <select
-                aria-label="Pilih bahasa utama"
+                aria-label="Select primary language"
                 value={activeLanguage}
                 onChange={(e) => handleLanguageChange(e.target.value)}
                 className="border border-[var(--rule)] bg-transparent px-2.5 py-1.5 font-sans text-xs font-medium text-[var(--ink)] focus:border-[var(--ink)] focus:outline-none"
@@ -269,15 +269,15 @@ export default function SongDetail({ song }: SongDetailProps) {
                       ? "border-[var(--ink)] bg-[var(--ink)] text-[var(--bg)]"
                       : "border-[var(--rule)] text-[var(--ink-muted)] hover:border-[var(--ink)] hover:text-[var(--ink)]"
                   }`}
-                  title="Mode sejajar (shortcut: S)"
+                  title="Side-by-side mode (shortcut: S)"
                 >
-                  Sejajar [S]
+                  Side-by-side [S]
                 </button>
               )}
 
               {sideBySide && availableLanguages.length >= 2 && (
                 <select
-                  aria-label="Pilih bahasa pembanding"
+                  aria-label="Select comparison language"
                   value={secondLanguage}
                   onChange={(e) => setSecondLanguage(e.target.value)}
                   className="border border-[var(--rule)] bg-transparent px-2 py-1.5 font-sans text-xs text-[var(--ink)] focus:border-[var(--ink)] focus:outline-none"
@@ -306,7 +306,7 @@ export default function SongDetail({ song }: SongDetailProps) {
                       ? "border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]"
                       : "border-[var(--rule)] text-[var(--ink-muted)]"
                   }`}
-                  title="Tampilkan/sembunyikan furigana (shortcut: F)"
+                  title="Toggle furigana (shortcut: F)"
                 >
                   ふりがな [F]
                 </button>
@@ -319,7 +319,7 @@ export default function SongDetail({ song }: SongDetailProps) {
                   type="button"
                   onClick={() => updateFontScale(-0.05)}
                   className="px-2 py-1 text-[var(--ink-muted)] hover:bg-[var(--paper-hover)] hover:text-[var(--ink)]"
-                  aria-label="Perkecil ukuran huruf"
+                  aria-label="Decrease font size"
                 >
                   A−
                 </button>
@@ -327,7 +327,7 @@ export default function SongDetail({ song }: SongDetailProps) {
                   type="button"
                   onClick={() => updateFontScale(0.05)}
                   className="border-l border-[var(--rule)] px-2 py-1 text-[var(--ink-muted)] hover:bg-[var(--paper-hover)] hover:text-[var(--ink)]"
-                  aria-label="Perbesar ukuran huruf"
+                  aria-label="Increase font size"
                 >
                   A+
                 </button>
@@ -338,7 +338,7 @@ export default function SongDetail({ song }: SongDetailProps) {
                 onClick={handleCopyFull}
                 className="border border-[var(--rule)] px-2.5 py-1 font-sans text-xs text-[var(--ink)] transition-colors hover:border-[var(--ink)]"
               >
-                {copiedFull ? "Tersalin" : "Salin"}
+                {copiedFull ? "Copied" : "Copy"}
               </button>
             </div>
           </div>
@@ -373,7 +373,7 @@ export default function SongDetail({ song }: SongDetailProps) {
                         ? "border-[var(--accent)]"
                         : "border-transparent hover:border-[var(--rule-strong)]"
                     }`}
-                    title="Klik untuk menandai bait"
+                    title="Click to bookmark stanza"
                   >
                     <span className="pt-1 font-mono text-[11px] text-[var(--ink-faint)] tabular">
                       {String(idx + 1).padStart(2, "0")}
@@ -452,7 +452,7 @@ export default function SongDetail({ song }: SongDetailProps) {
                         ? "border-[var(--accent)]"
                         : "border-transparent hover:border-[var(--rule-strong)]"
                     }`}
-                    title="Klik untuk menandai bait"
+                    title="Click to bookmark stanza"
                   >
                     <span className="pt-1 font-mono text-[11px] text-[var(--ink-faint)] tabular">
                       {String(idx + 1).padStart(2, "0")}
@@ -479,7 +479,7 @@ export default function SongDetail({ song }: SongDetailProps) {
           {activeNote && (
             <aside className="mt-10 border-l-2 border-[var(--accent)] bg-[var(--paper)] px-5 py-4 text-[15px] leading-relaxed text-[var(--ink-muted)]">
               <p className="mb-1.5 font-sans text-[11.5px] font-semibold tracking-[0.03em] text-[var(--ink)]">
-                Catatan Penerjemah · {getLanguageLabel(noteLanguage)}
+                Translator Note · {getLanguageLabel(noteLanguage)}
               </p>
               <div className="prose prose-sm max-w-none font-serif text-[var(--ink-muted)]">
                 <ReactMarkdown
@@ -494,10 +494,10 @@ export default function SongDetail({ song }: SongDetailProps) {
 
           {/* Colophon */}
           <div className="mt-10 border-t border-[var(--rule)] pt-4 font-sans text-[12px] text-[var(--ink-faint)]">
-            Shortcut: <kbd className="font-mono">1–{availableLanguages.length}</kbd> ganti bahasa ·{" "}
-            <kbd className="font-mono">S</kbd> mode sejajar ·{" "}
+            Shortcuts: <kbd className="font-mono">1–{availableLanguages.length}</kbd> switch language ·{" "}
+            <kbd className="font-mono">S</kbd> side-by-side ·{" "}
             <kbd className="font-mono">F</kbd> toggle furigana ·{" "}
-            <kbd className="font-mono">T</kbd> tema · klik bait untuk memberi penanda.
+            <kbd className="font-mono">T</kbd> theme · click a stanza to bookmark it.
           </div>
         </section>
 

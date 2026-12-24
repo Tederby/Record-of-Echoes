@@ -3,8 +3,8 @@ import { getAllTagsWithSlugs, getSongsByTag } from "@/lib/lyrics";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Tag — Record of Echoes",
-  description: "Telusuri terjemahan berdasarkan produser, vokalis, atau tema.",
+  title: "Tags — Record of Echoes",
+  description: "Browse translations by producer, vocalist, or theme.",
 };
 
 export default function TagsIndexPage() {
@@ -15,20 +15,20 @@ export default function TagsIndexPage() {
       <section className="grid grid-cols-1 items-end gap-6 border-b-[1.5px] border-[var(--rule-strong)] py-10 sm:grid-cols-[1fr_auto] sm:gap-9 sm:py-12">
         <div>
           <p className="mb-2 font-sans text-xs font-medium tracking-[0.04em] text-[var(--accent)]">
-            Klasifikasi Arsip
+            Archive Classification
           </p>
           <h1 className="font-serif text-[2rem] font-medium leading-[1.08] tracking-[-0.02em] text-[var(--ink)] sm:text-[3rem]">
-            Indeks Tag
+            Tag Index
           </h1>
           <p className="mt-3 max-w-[52ch] font-serif text-[17px] text-[var(--ink-muted)]">
-            Pengelompokan lagu menurut vokalis, genre, seri, maupun produser.
+            Songs grouped by vocalist, genre, series, or producer.
           </p>
         </div>
 
         <aside className="obi-strip sm:min-h-[132px]" aria-hidden="true">
           <span className="obi-vertical">分類索引</span>
           <span className="font-mono text-[10.5px] opacity-80 tabular">
-            {tags.length} tag
+            {tags.length} tags
           </span>
         </aside>
       </section>

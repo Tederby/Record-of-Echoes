@@ -9,9 +9,9 @@ import SongList from "./components/SongList";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Record of Echoes — Arsip Terjemahan Lirik",
+  title: "Record of Echoes — Lyric Translation Archive",
   description:
-    "Arsip terjemahan lirik Vocaloid dan J-Pop berbahasa Indonesia bergaya booklet CD cetak.",
+    "Indonesian Vocaloid and J-Pop lyric translation archive styled as a printed CD lyric booklet.",
 };
 
 export default function HomePage() {
@@ -42,24 +42,24 @@ export default function HomePage() {
       <section className="grid grid-cols-1 items-end gap-6 border-b-[1.5px] border-[var(--rule-strong)] py-10 sm:grid-cols-[1fr_auto] sm:gap-9 sm:py-12">
         <div>
           <p className="mb-2.5 font-sans text-xs font-medium tracking-[0.04em] text-[var(--accent)]">
-            Arsip Terjemahan · Vocaloid &amp; J-Pop
+            Translation Archive · Vocaloid &amp; J-Pop
           </p>
           <h1 className="font-serif text-[2.2rem] font-medium leading-[1.03] tracking-[-0.025em] text-[var(--ink)] sm:text-[3.5rem]">
-            Catatan Lirik &amp; Gema
+            Lyrics &amp; Echoes
           </h1>
           <p className="mt-3.5 max-w-[54ch] font-serif text-[17px] leading-relaxed text-[var(--ink-muted)] sm:text-[18px]">
-            Terjemahan lirik yang mengutamakan rasa dan irama baca, disusun
-            menyerupai booklet CD cetak—ringan, bersih, dan tanpa ornamen yang
-            mengganggu.
+            Lyric translations crafted for mood and reading flow, laid out like a
+            printed CD lyric booklet—lightweight, clean, and free of distracting
+            ornament.
           </p>
         </div>
 
         <aside className="obi-strip sm:min-h-[168px]" aria-hidden="true">
           <span className="obi-vertical">反響記録</span>
           <span className="text-center font-mono text-[10.5px] leading-snug opacity-80 tabular">
-            {songs.length} lagu
+            {songs.length} songs
             <br />
-            {artists.length} artis · {tags.length} tag
+            {artists.length} artists · {tags.length} tags
           </span>
         </aside>
       </section>
@@ -91,7 +91,7 @@ export default function HomePage() {
 
           <div className="min-w-0">
             <p className="mb-1.5 font-sans text-[11px] font-semibold uppercase tracking-[0.06em] text-[var(--accent)]">
-              Sorotan Booklet · {spotlight.availableLanguages.length} Bahasa
+              Booklet Spotlight · {spotlight.availableLanguages.length} Languages
             </p>
             <h2 className="font-serif text-[26px] font-medium leading-tight text-[var(--ink)] transition-colors group-hover:text-[var(--accent)]">
               {spotlight.metadata.title}

@@ -17,8 +17,8 @@ export default function BackToTop() {
     <button
       type="button"
       onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-      aria-label="Kembali ke atas"
-      title="Kembali ke atas"
+      aria-label="Back to top"
+      title="Back to top"
       className="fixed right-5 bottom-5 z-30 inline-flex h-9 w-9 items-center justify-center border border-[var(--rule)] bg-[var(--paper)] font-sans text-sm text-[var(--ink)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
     >
       ↑

@@ -39,9 +39,9 @@ const plexMono = IBM_Plex_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Record of Echoes — Arsip Terjemahan Lirik",
+  title: "Record of Echoes — Lyrics Translation Archive",
   description:
-    "Arsip terjemahan lirik Vocaloid dan J-Pop berbahasa Indonesia bergaya booklet CD cetak.",
+    "Personal archive of Vocaloid and J-Pop lyric translations styled after Japanese CD lyric booklets.",
 };
 
 // Tiny inline script to prevent theme flash before hydration
@@ -61,7 +61,7 @@ export default function RootLayout({
 }>) {
   return (
     <html
-      lang="id"
+      lang="en"
       data-theme="paper"
       suppressHydrationWarning
       className={`${newsreader.variable} ${shippori.variable} ${plexSans.variable} ${plexMono.variable} min-h-screen antialiased`}
@@ -81,10 +81,10 @@ export default function RootLayout({
               <span className="font-serif font-medium text-[var(--ink)]">
                 Record of Echoes
               </span>{" "}
-              — kurasi &amp; terjemahan oleh @TederbyKazuhiko
+              — curated &amp; translated by @TederbyKazuhiko
             </span>
             <span>
-              Arsip non-komersial · Hak cipta lirik asli tetap milik pencipta
+              Non-commercial archive · Original lyrics remain the property of their creators
             </span>
           </div>
         </footer>

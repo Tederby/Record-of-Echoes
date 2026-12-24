@@ -5,10 +5,10 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 const NAV_ITEMS = [
-  { href: "/", label: "Katalog" },
-  { href: "/artists", label: "Artis" },
-  { href: "/tags", label: "Tag" },
-  { href: "/about", label: "Tentang" },
+  { href: "/", label: "Catalog" },
+  { href: "/artists", label: "Artists" },
+  { href: "/tags", label: "Tags" },
+  { href: "/about", label: "About" },
 ];
 
 export default function Navbar() {
@@ -74,7 +74,7 @@ export default function Navbar() {
 
         {/* Desktop Nav */}
         <div className="hidden items-center gap-6 md:flex">
-          <nav aria-label="Navigasi utama">
+          <nav aria-label="Main navigation">
             <ul className="flex items-center gap-5 font-sans text-[13px]">
               {NAV_ITEMS.map((item) => {
                 const isActive =
@@ -104,9 +104,9 @@ export default function Navbar() {
             type="button"
             onClick={toggleTheme}
             className="border border-[var(--rule)] px-3 py-1.5 font-sans text-[12px] font-medium text-[var(--ink)] transition-colors hover:bg-[var(--paper-hover)]"
-            title="Ganti tema (shortcut: T)"
+            title="Toggle theme (shortcut: T)"
           >
-            {theme === "paper" ? "Mode Malam" : "Mode Kertas"}
+            {theme === "paper" ? "Night" : "Paper"}
           </button>
         </div>
 
@@ -117,16 +117,16 @@ export default function Navbar() {
             onClick={toggleTheme}
             className="border border-[var(--rule)] px-2.5 py-1 font-sans text-[12px] text-[var(--ink)]"
           >
-            {theme === "paper" ? "Malam" : "Kertas"}
+            {theme === "paper" ? "Night" : "Paper"}
           </button>
           <button
             type="button"
             onClick={() => setIsOpen((prev) => !prev)}
             aria-expanded={isOpen}
-            aria-label={isOpen ? "Tutup menu" : "Buka menu"}
+            aria-label={isOpen ? "Close menu" : "Open menu"}
             className="border border-[var(--rule)] px-2.5 py-1 font-sans text-[12px] font-medium text-[var(--ink)]"
           >
-            {isOpen ? "Tutup" : "Menu"}
+            {isOpen ? "Close" : "Menu"}
           </button>
         </div>
       </div>
@@ -134,7 +134,7 @@ export default function Navbar() {
       {/* Mobile Drawer */}
       {isOpen && (
         <nav
-          aria-label="Navigasi seluler"
+          aria-label="Mobile navigation"
           className="border-t border-[var(--rule)] bg-[var(--paper)] px-5 py-3 md:hidden"
         >
           <ul className="divide-y divide-[var(--rule)] font-sans text-sm">
