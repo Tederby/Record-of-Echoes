@@ -1,83 +1,123 @@
-import { getAllSongs, getAllArtists, getAllTags } from "@/lib/lyrics";
+import Link from "next/link";
+import {
+  getAllSongSummaries,
+  getAllArtists,
+  getAllTags,
+} from "@/lib/lyrics";
+import { getYouTubeThumbnail } from "@/lib/youtube";
 import SongList from "./components/SongList";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Classified Dossier — Lyrics Translation",
+  title: "Record of Echoes — Arsip Terjemahan Lirik",
   description:
-    "Occult archival translation index of Vocaloid and Japanese lyrical compositions.",
+    "Arsip terjemahan lirik Vocaloid dan J-Pop berbahasa Indonesia bergaya booklet CD cetak.",
 };
 
 export default function HomePage() {
-  const songs = getAllSongs();
+  const songs = getAllSongSummaries();
   const artists = getAllArtists();
   const tags = getAllTags();
 
+  // Spotlight the song with the most language variants (tie-break: newest)
+  const spotlight =
+    [...songs].sort(
+      (a, b) =>
+        b.availableLanguages.length - a.availableLanguages.length ||
+        (b.metadata.translated_date ?? "").localeCompare(
+          a.metadata.translated_date ?? ""
+        )
+    )[0] ?? null;
+
+  const spotlightThumb = spotlight
+    ? spotlight.metadata.cover ||
+      (spotlight.metadata.source_url
+        ? getYouTubeThumbnail(spotlight.metadata.source_url, "hqdefault")
+        : null)
+    : null;
+
   return (
-    <div className="mx-auto max-w-5xl px-3.5 py-6 sm:px-6 sm:py-12">
-      {/* Broadsheet Masthead / Hero */}
-      <div className="relative mb-8 sm:mb-10 border border-[#C5A059]/30 bg-[#1C1A17] p-3.5 sm:p-8">
-        {/* Four corner diamonds */}
-        <div className="absolute -top-1 -left-1 h-2 w-2 rotate-45 border border-[#C5A059] bg-[#141311]" />
-        <div className="absolute -top-1 -right-1 h-2 w-2 rotate-45 border border-[#C5A059] bg-[#141311]" />
-        <div className="absolute -bottom-1 -left-1 h-2 w-2 rotate-45 border border-[#C5A059] bg-[#141311]" />
-        <div className="absolute -bottom-1 -right-1 h-2 w-2 rotate-45 border border-[#C5A059] bg-[#141311]" />
-
-        {/* Inner bookplate inset border */}
-        <div className="border border-[#C5A059]/15 p-3.5 sm:p-6">
-          <div className="flex flex-col gap-3.5 sm:flex-row sm:items-center sm:justify-between">
-            <div>
-              <div className="flex items-center gap-2 font-mono text-[9px] sm:text-[10px] tracking-[0.2em] sm:tracking-[0.25em] text-[#8C8273]">
-                <span className="text-[#C5A059]">✦</span>
-                <span>VOL. LXVI — CASE NO. 1999</span>
-                <span className="text-[#C5A059]">✦</span>
-              </div>
-              <h1 className="mt-2 font-serif text-2xl xs:text-3xl font-bold tracking-wide text-[#E6DEC8] sm:text-4xl md:text-5xl">
-                The <span className="italic text-[#C5A059]">Archive</span> of Echoes
-              </h1>
-              <p className="mt-1.5 max-w-2xl font-serif text-sm italic text-[#8C8273] sm:text-lg">
-                Decoded lyrics &amp; phonographic dossiers from the depths of Japanese synthesized soundscapes.
-              </p>
-            </div>
-
-            {/* Classified Stamp */}
-            <div className="self-start sm:self-center">
-              <div className="archive-stamp text-[10px] sm:text-[0.65rem]">
-                DECLASSIFIED // 1999
-              </div>
-            </div>
-          </div>
-
-          {/* Archival Ledger Stats Bar */}
-          <div className="mt-5 sm:mt-6 border-t border-[#C5A059]/20 pt-3.5 sm:pt-4 font-mono text-xs">
-            <div className="flex flex-wrap items-center gap-2 sm:gap-3">
-              <span className="w-full text-[10px] tracking-wider text-[#8C8273] sm:w-auto">
-                DOSSIER SUMMARY:
-              </span>
-              
-              <div className="flex flex-1 items-center justify-center gap-2 border border-[#C5A059]/40 bg-[#141311] px-2.5 py-1 text-[#E6DEC8] sm:flex-initial sm:px-3">
-                <span className="text-[9px] text-[#C5A059]">◆</span>
-                <span className="font-bold text-[#C5A059]">{songs.length}</span>
-                <span className="text-[10px] text-[#8C8273] sm:text-[11px]">COMPOSITIONS</span>
-              </div>
-
-              <div className="flex flex-1 items-center justify-center gap-2 border border-[#C5A059]/40 bg-[#141311] px-2.5 py-1 text-[#E6DEC8] sm:flex-initial sm:px-3">
-                <span className="text-[9px] text-[#C5A059]">◆</span>
-                <span className="font-bold text-[#C5A059]">{artists.length}</span>
-                <span className="text-[10px] text-[#8C8273] sm:text-[11px]">AUTHORS</span>
-              </div>
-
-              <div className="flex w-full items-center justify-center gap-2 border border-[#C5A059]/40 bg-[#141311] px-2.5 py-1 text-[#E6DEC8] sm:w-auto sm:px-3">
-                <span className="text-[9px] text-[#C5A059]">◆</span>
-                <span className="font-bold text-[#C5A059]">{tags.length}</span>
-                <span className="text-[10px] text-[#8C8273] sm:text-[11px]">CLASSIFICATIONS</span>
-              </div>
-            </div>
-          </div>
+    <div className="mx-auto max-w-[1080px] px-5 pb-12">
+      {/* Masthead with Obi Strip */}
+      <section className="grid grid-cols-1 items-end gap-6 border-b-[1.5px] border-[var(--rule-strong)] py-10 sm:grid-cols-[1fr_auto] sm:gap-9 sm:py-12">
+        <div>
+          <p className="mb-2.5 font-sans text-xs font-medium tracking-[0.04em] text-[var(--accent)]">
+            Arsip Terjemahan · Vocaloid &amp; J-Pop
+          </p>
+          <h1 className="font-serif text-[2.2rem] font-medium leading-[1.03] tracking-[-0.025em] text-[var(--ink)] sm:text-[3.5rem]">
+            Catatan Lirik &amp; Gema
+          </h1>
+          <p className="mt-3.5 max-w-[54ch] font-serif text-[17px] leading-relaxed text-[var(--ink-muted)] sm:text-[18px]">
+            Terjemahan lirik yang mengutamakan rasa dan irama baca, disusun
+            menyerupai booklet CD cetak—ringan, bersih, dan tanpa ornamen yang
+            mengganggu.
+          </p>
         </div>
-      </div>
 
-      {/* Main Song Listing */}
+        <aside className="obi-strip sm:min-h-[168px]" aria-hidden="true">
+          <span className="obi-vertical">反響記録</span>
+          <span className="text-center font-mono text-[10.5px] leading-snug opacity-80 tabular">
+            {songs.length} lagu
+            <br />
+            {artists.length} artis · {tags.length} tag
+          </span>
+        </aside>
+      </section>
+
+      {/* Spotlight Song */}
+      {spotlight && (
+        <Link
+          href={`/${spotlight.slug.join("/")}`}
+          className="group grid grid-cols-1 items-center gap-5 border-b border-[var(--rule)] py-7 sm:grid-cols-[280px_1fr] sm:gap-8"
+        >
+          <div className="print-plate">
+            <div className="aspect-video w-full overflow-hidden bg-[var(--paper-hover)]">
+              {spotlightThumb ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={spotlightThumb}
+                  alt={spotlight.metadata.title}
+                  loading="eager"
+                  decoding="async"
+                  className="h-full w-full object-cover"
+                />
+              ) : (
+                <div className="flex h-full w-full items-center justify-center font-jp text-2xl text-[var(--ink-faint)]">
+                  音
+                </div>
+              )}
+            </div>
+          </div>
+
+          <div className="min-w-0">
+            <p className="mb-1.5 font-sans text-[11px] font-semibold uppercase tracking-[0.06em] text-[var(--accent)]">
+              Sorotan Booklet · {spotlight.availableLanguages.length} Bahasa
+            </p>
+            <h2 className="font-serif text-[26px] font-medium leading-tight text-[var(--ink)] transition-colors group-hover:text-[var(--accent)]">
+              {spotlight.metadata.title}
+            </h2>
+            {spotlight.metadata.title_original && (
+              <p className="mt-1 font-jp text-sm text-[var(--ink-muted)]">
+                {spotlight.metadata.title_original}
+              </p>
+            )}
+            {spotlight.excerpt && (
+              <p className="mt-3 border-l-2 border-[var(--rule)] pl-3.5 font-serif text-[15.5px] italic leading-relaxed text-[var(--ink-muted)]">
+                “{spotlight.excerpt}”
+              </p>
+            )}
+            <p className="mt-3 font-sans text-[12.5px] text-[var(--ink-faint)]">
+              {spotlight.metadata.artist}
+              {spotlight.metadata.vocalist &&
+                ` · ${spotlight.metadata.vocalist}`}
+              {spotlight.metadata.translated_date &&
+                ` · ${spotlight.metadata.translated_date}`}
+            </p>
+          </div>
+        </Link>
+      )}
+
+      {/* Catalog */}
       <SongList songs={songs} />
     </div>
   );

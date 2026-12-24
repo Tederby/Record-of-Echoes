@@ -1,62 +1,84 @@
 "use client";
 
+import { useState } from "react";
 import { extractYouTubeId } from "@/lib/youtube";
 
 interface VideoEmbedProps {
   url: string;
+  title?: string;
+  caption?: string;
+  cover?: string;
 }
 
-export default function VideoEmbed({ url }: VideoEmbedProps) {
+export default function VideoEmbed({
+  url,
+  title = "Music Video",
+  caption,
+  cover,
+}: VideoEmbedProps) {
+  const [activated, setActivated] = useState(false);
   const youtubeId = extractYouTubeId(url);
 
   if (youtubeId) {
+    const thumbSrc =
+      cover || `https://img.youtube.com/vi/${youtubeId}/hqdefault.jpg`;
+
     return (
-      <div className="relative border border-[#C5A059]/40 bg-[#1C1A17] p-1.5 sm:p-2">
-        {/* Corner diamonds */}
-        <div className="absolute -top-1 -left-1 h-1.5 w-1.5 rotate-45 border border-[#C5A059] bg-[#141311]" />
-        <div className="absolute -top-1 -right-1 h-1.5 w-1.5 rotate-45 border border-[#C5A059] bg-[#141311]" />
-        <div className="absolute -bottom-1 -left-1 h-1.5 w-1.5 rotate-45 border border-[#C5A059] bg-[#141311]" />
-        <div className="absolute -bottom-1 -right-1 h-1.5 w-1.5 rotate-45 border border-[#C5A059] bg-[#141311]" />
-
-        {/* Dossier classification header bar */}
-        <div className="mb-1.5 flex items-center justify-between border-b border-[#C5A059]/20 pb-1 font-mono text-[9px] uppercase tracking-[0.2em] text-[#8C8273]">
-          <span className="flex items-center gap-1.5 text-[#C5A059]">
-            <span>❖</span> PHONOGRAPH BROADCAST FEED
-          </span>
-          <span>REEL-TO-REEL // NO. 04</span>
+      <figure className="m-0">
+        <div className="print-plate">
+          <div className="relative aspect-video w-full overflow-hidden bg-[var(--paper-hover)]">
+            {activated ? (
+              <iframe
+                src={`https://www.youtube-nocookie.com/embed/${youtubeId}?autoplay=1`}
+                title={title}
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                allowFullScreen
+                className="absolute inset-0 h-full w-full border-0"
+              />
+            ) : (
+              <button
+                type="button"
+                onClick={() => setActivated(true)}
+                className="group relative block h-full w-full cursor-pointer text-left"
+                aria-label={`Putar video ${title}`}
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={thumbSrc}
+                  alt={title}
+                  loading="eager"
+                  decoding="async"
+                  className="h-full w-full object-cover"
+                />
+                <span className="absolute inset-0 flex items-center justify-center bg-black/15 transition-colors group-hover:bg-black/30">
+                  <span className="inline-flex h-11 w-11 items-center justify-center border border-[#faf7f0]/90 bg-[#191714]/85 pl-0.5 text-sm text-[#faf7f0] transition-transform duration-150 group-hover:scale-105">
+                    ▶
+                  </span>
+                </span>
+              </button>
+            )}
+          </div>
         </div>
-
-        {/* 16:9 Player container */}
-        <div
-          className="relative w-full overflow-hidden border border-[#C5A059]/20 bg-[#141311]"
-          style={{ paddingBottom: "56.25%" }}
-        >
-          <iframe
-            src={`https://www.youtube-nocookie.com/embed/${youtubeId}`}
-            title="Archival Audio-Visual Record"
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-            allowFullScreen
-            className="absolute inset-0 h-full w-full"
-            loading="lazy"
-          />
-        </div>
-      </div>
+        {caption && (
+          <figcaption className="mt-2 flex items-center justify-between gap-2 font-mono text-[10.5px] text-[var(--ink-faint)]">
+            <span>{activated ? "Pemutar YouTube" : "Klik untuk putar MV"}</span>
+            <span className="truncate">{caption}</span>
+          </figcaption>
+        )}
+      </figure>
     );
   }
 
-  // Non-YouTube URL — render as vintage archival plaque
   return (
     <a
       href={url}
       target="_blank"
       rel="noopener noreferrer"
-      className="group relative inline-flex items-center gap-2 border border-[#C5A059]/50 bg-[#1C1A17] px-4 py-2 font-mono text-xs tracking-wider text-[#C5A059] transition-all duration-300 hover:border-[#C5A059] hover:bg-[#25221E]"
+      className="inline-flex items-center gap-2 border border-[var(--rule)] bg-[var(--paper)] px-3.5 py-2 font-sans text-xs font-medium text-[var(--ink)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
     >
-      <div className="absolute -top-0.5 -left-0.5 h-1 w-1 rotate-45 border border-[#C5A059] bg-[#141311]" />
-      <div className="absolute -bottom-0.5 -right-0.5 h-1 w-1 rotate-45 border border-[#C5A059] bg-[#141311]" />
       <span>▶</span>
-      <span>INSPECT EXTERNAL MASTER RECORD</span>
-      <span className="font-serif text-sm">↗</span>
+      <span>Buka rekaman asli</span>
+      <span>↗</span>
     </a>
   );
 }

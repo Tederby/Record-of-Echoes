@@ -1,8 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { Copy, Check } from "lucide-react";
+import { useState, useEffect, useCallback, useMemo } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkBreaks from "remark-breaks";
 import remarkGfm from "remark-gfm";
@@ -14,6 +12,21 @@ import { getLanguageLabel } from "@/lib/types";
 
 interface SongDetailProps {
   song: Song;
+}
+
+function preprocessFurigana(content: string): string {
+  return content.replace(
+    /\{([^|{}]+)\|([^|{}]+)\}/g,
+    (_match, base: string, reading: string) =>
+      `<ruby>${base}<rp>(</rp><rt>${reading}</rt><rp>)</rp></ruby>`
+  );
+}
+
+function splitStanzas(content: string): string[] {
+  return content
+    .split(/\n\s*\n/)
+    .map((block) => block.trim())
+    .filter(Boolean);
 }
 
 export default function SongDetail({ song }: SongDetailProps) {
@@ -30,32 +43,64 @@ export default function SongDetail({ song }: SongDetailProps) {
     if (others.includes("original")) return "original";
     return others[0] ?? activeLanguage;
   });
+  const [showFurigana, setShowFurigana] = useState(true);
+  const [fontScale, setFontScale] = useState<number>(1);
+  const [markedStanza, setMarkedStanza] = useState<number | null>(null);
+  const [copiedFull, setCopiedFull] = useState(false);
+
+  useEffect(() => {
+    try {
+      const saved = parseFloat(localStorage.getItem("roe-font-scale") ?? "1");
+      if (!Number.isNaN(saved) && saved >= 0.85 && saved <= 1.3) {
+        setFontScale(saved);
+      }
+    } catch {
+      // ignore
+    }
+  }, []);
+
+  const updateFontScale = useCallback((delta: number) => {
+    setFontScale((prev) => {
+      const next = Math.min(1.3, Math.max(0.85, Math.round((prev + delta) * 20) / 20));
+      try {
+        localStorage.setItem("roe-font-scale", String(next));
+      } catch {
+        // ignore
+      }
+      return next;
+    });
+  }, []);
 
   const handleLanguageChange = useCallback(
     (newLang: string) => {
       setActiveLanguage(newLang);
+      setMarkedStanza(null);
       if (secondLanguage === newLang) {
         const others = availableLanguages.filter((l) => l !== newLang);
         if (others.length > 0) {
-          setSecondLanguage(others.includes("original") ? "original" : others[0]);
+          setSecondLanguage(
+            others.includes("original") ? "original" : others[0]
+          );
         }
       }
     },
     [secondLanguage, availableLanguages]
   );
 
-  // Keyboard shortcuts
-  const handleKeyDown = useCallback(
-    (e: KeyboardEvent) => {
+  // Keyboard shortcuts: 1-9 language, S side-by-side, F furigana
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
       if (
         e.target instanceof HTMLInputElement ||
         e.target instanceof HTMLTextAreaElement ||
-        e.target instanceof HTMLSelectElement
+        e.target instanceof HTMLSelectElement ||
+        e.metaKey ||
+        e.ctrlKey ||
+        e.altKey
       ) {
         return;
       }
 
-      // Number keys 1-9 to switch language
       const num = parseInt(e.key, 10);
       if (num >= 1 && num <= availableLanguages.length) {
         e.preventDefault();
@@ -63,353 +108,407 @@ export default function SongDetail({ song }: SongDetailProps) {
         return;
       }
 
-      // S to toggle side-by-side
       if (e.key === "s" || e.key === "S") {
-        e.preventDefault();
-        setSideBySide((prev) => !prev);
+        if (availableLanguages.length >= 2) {
+          e.preventDefault();
+          setSideBySide((prev) => !prev);
+        }
+        return;
       }
-    },
-    [availableLanguages, handleLanguageChange]
-  );
 
-  useEffect(() => {
+      if (e.key === "f" || e.key === "F") {
+        e.preventDefault();
+        setShowFurigana((prev) => !prev);
+      }
+    };
+
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [handleKeyDown]);
+  }, [availableLanguages, handleLanguageChange]);
 
-  const metadataItems: { label: string; value: string | undefined }[] = [
-    { label: "Composer / Artist", value: metadata.artist },
-    { label: "Vocalist", value: metadata.vocalist },
-    { label: "Producer", value: metadata.producer },
-    { label: "MV Creator", value: metadata.mv },
-    { label: "Arranger", value: metadata.arranger },
-    { label: "Illustrator", value: metadata.illustrator },
-    { label: "Anthology / Album", value: metadata.album },
-    { label: "Original Broadcast", value: metadata.release_date },
-  ];
+  const primaryContent = song.languages[activeLanguage]?.content ?? "";
+  const secondaryContent = song.languages[secondLanguage]?.content ?? "";
 
-  // Dedicated note computation:
-  // - Hidden if in comparative side-by-side mode to avoid confusion.
-  // - Target language note takes precedence and overrides original note.
-  // - Falls back to original note if target language has none.
+  const primaryStanzas = useMemo(
+    () => splitStanzas(primaryContent),
+    [primaryContent]
+  );
+  const secondaryStanzas = useMemo(
+    () => splitStanzas(secondaryContent),
+    [secondaryContent]
+  );
+
+  const canAlignStanzas =
+    sideBySide &&
+    primaryStanzas.length > 0 &&
+    primaryStanzas.length === secondaryStanzas.length;
+
+  const hasRubyMarkup =
+    primaryContent.includes("{") ||
+    (sideBySide && secondaryContent.includes("{"));
+
   const targetNote = song.languages[activeLanguage]?.frontmatter?.note?.trim();
   const originalNote = song.languages["original"]?.frontmatter?.note?.trim();
-  const activeNote = sideBySide
-    ? null
-    : targetNote || originalNote || null;
+  const activeNote = sideBySide ? null : targetNote || originalNote || null;
   const noteLanguage = targetNote ? activeLanguage : "original";
 
+  const credits: { label: string; value: string | undefined }[] = [
+    { label: "Produser", value: metadata.producer || metadata.artist },
+    { label: "Vokalis", value: metadata.vocalist },
+    { label: "Lirik", value: metadata.lyricist },
+    { label: "Aransemen", value: metadata.arranger },
+    { label: "MV", value: metadata.mv },
+    { label: "Ilustrasi", value: metadata.illustrator },
+    { label: "Album", value: metadata.album },
+    { label: "Rilis", value: metadata.release_date },
+    { label: "Terjemahan", value: metadata.translated_date },
+  ];
+
+  const handleCopyFull = async () => {
+    try {
+      await navigator.clipboard.writeText(primaryContent);
+      setCopiedFull(true);
+      setTimeout(() => setCopiedFull(false), 1600);
+    } catch {
+      // ignore
+    }
+  };
+
+  const lyricStyle = {
+    "--lyric-size": `${1.14 * fontScale}rem`,
+  } as React.CSSProperties;
+
   return (
-    <article className="space-y-6 sm:space-y-8">
-      {/* Classified Header Dossier */}
-      <header className="relative border border-[#C5A059]/40 bg-[#1C1A17] p-3.5 sm:p-8">
-        <div className="absolute -top-1 -left-1 h-2 w-2 rotate-45 border border-[#C5A059] bg-[#141311]" />
-        <div className="absolute -top-1 -right-1 h-2 w-2 rotate-45 border border-[#C5A059] bg-[#141311]" />
-        <div className="absolute -bottom-1 -left-1 h-2 w-2 rotate-45 border border-[#C5A059] bg-[#141311]" />
-        <div className="absolute -bottom-1 -right-1 h-2 w-2 rotate-45 border border-[#C5A059] bg-[#141311]" />
+    <article
+      className={`mt-6 ${!showFurigana ? "no-furigana" : ""}`}
+      style={lyricStyle}
+    >
+      <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-[276px_1fr_32px] lg:gap-11">
+        {/* Sticky Left Sleeve / Liner Notes */}
+        <aside className="border-t-2 border-[var(--rule-strong)] pt-4 lg:sticky lg:top-[72px]">
+          <h1 className="font-serif text-[28px] font-medium leading-[1.12] tracking-[-0.02em] text-[var(--ink)]">
+            {metadata.title}
+          </h1>
+          {metadata.title_original && (
+            <p className="mt-1.5 font-jp text-[15.5px] text-[var(--accent)]">
+              {metadata.title_original}
+            </p>
+          )}
+          {metadata.title_romaji && (
+            <p className="mt-0.5 font-mono text-[11px] text-[var(--ink-faint)]">
+              {metadata.title_romaji}
+            </p>
+          )}
 
-        <div className="border border-[#C5A059]/15 p-3.5 sm:p-6">
-          <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-[#C5A059]/20 pb-3">
-            <span className="font-mono text-[9px] sm:text-[10px] tracking-[0.2em] sm:tracking-[0.25em] text-[#8C8273]">
-              RESTRICTED DOSSIER // SHEET NO. 09
-            </span>
-            <span className="archive-stamp text-[10px] sm:text-[0.65rem]">
-              VERIFIED // 1999
-            </span>
-          </div>
+          {metadata.source_url && (
+            <div className="mt-5">
+              <VideoEmbed
+                url={metadata.source_url}
+                title={metadata.title}
+                cover={metadata.cover}
+                caption={`${metadata.artist}${metadata.vocalist ? ` · ${metadata.vocalist}` : ""}`}
+              />
+            </div>
+          )}
 
-          <div className="mt-3.5 sm:mt-4">
-            <h1 className="font-serif text-2xl xs:text-3xl font-bold tracking-wide text-[#E6DEC8] sm:text-4xl">
-              {metadata.title}
-            </h1>
-            {metadata.title_original && (
-              <p className="mt-1 font-serif text-lg sm:text-xl italic text-[#C5A059]">
-                {metadata.title_original}
-              </p>
-            )}
-            {metadata.title_romaji && (
-              <p className="mt-0.5 font-mono text-[11px] sm:text-xs tracking-wider text-[#8C8273]">
-                [{metadata.title_romaji}]
-              </p>
-            )}
-          </div>
-
-          {/* Dossier Metadata Grid */}
-          <dl className="mt-5 sm:mt-6 grid grid-cols-2 gap-x-4 sm:gap-x-6 gap-y-3 border-t border-[#C5A059]/20 pt-3.5 sm:pt-4 font-mono text-xs sm:grid-cols-4">
-            {metadataItems
+          <dl className="mt-5 border-t border-[var(--rule)]">
+            {credits
               .filter((item) => item.value)
               .map((item) => (
-                <div key={item.label} className="border-l border-[#C5A059]/20 pl-2 sm:pl-2.5">
-                  <dt className="text-[9px] sm:text-[10px] uppercase tracking-wider text-[#8C8273]">
-                    {item.label}
-                  </dt>
-                  <dd className="mt-0.5 text-xs sm:text-sm font-semibold text-[#E6DEC8] break-words">
+                <div
+                  key={item.label}
+                  className="grid grid-cols-[84px_1fr] gap-2.5 border-b border-[var(--rule)] py-2 font-sans text-[12.5px]"
+                >
+                  <dt className="text-[var(--ink-faint)]">{item.label}</dt>
+                  <dd className="m-0 font-medium text-[var(--ink)] break-words">
                     {item.value}
                   </dd>
                 </div>
               ))}
           </dl>
 
-          {/* Classification Tags */}
           {metadata.tags.length > 0 && (
-            <div className="mt-4 sm:mt-5 flex flex-wrap items-center gap-1.5 sm:gap-2 border-t border-[#C5A059]/20 pt-3">
-              <span className="font-mono text-[9px] sm:text-[10px] uppercase tracking-wider text-[#8C8273]">
-                INDEX MARKS:
-              </span>
+            <div className="mt-4 flex flex-wrap gap-1.5">
               {metadata.tags.map((tag) => (
                 <TagChip key={tag} tag={tag} />
               ))}
             </div>
           )}
-        </div>
-      </header>
+        </aside>
 
-      {/* Video playback */}
-      {metadata.source_url && (
-        <section aria-label="Audio Visual Broadcast">
-          <VideoEmbed url={metadata.source_url} />
-        </section>
-      )}
-
-      {/* Language Controls Bar */}
-      <div className="sticky top-[3.25rem] sm:top-[3.75rem] z-30 border border-[#C5A059]/40 bg-[#141311]/95 p-2.5 sm:p-3 backdrop-blur-md">
-        <div className="flex flex-wrap items-center justify-between gap-2.5 sm:gap-3">
-          <div className="flex flex-wrap items-center gap-2 sm:gap-3 w-full sm:w-auto">
-            <div className="flex items-center gap-1.5 sm:gap-2 flex-1 sm:flex-initial">
-              <label
-                htmlFor="lang-select"
-                className="font-mono text-[10px] sm:text-xs uppercase tracking-wider text-[#C5A059] shrink-0"
-              >
-                DIALECT:
-              </label>
+        {/* Center Lyric Booklet */}
+        <section className="min-w-0 border-t-2 border-[var(--rule-strong)] pt-4">
+          {/* Controls Bar */}
+          <div className="mb-7 flex flex-wrap items-center justify-between gap-3 border-b border-[var(--rule)] pb-3.5">
+            <div className="flex flex-wrap items-center gap-2">
               <select
-                id="lang-select"
+                aria-label="Pilih bahasa utama"
                 value={activeLanguage}
                 onChange={(e) => handleLanguageChange(e.target.value)}
-                className="w-full sm:w-auto border border-[#C5A059]/40 bg-[#1C1A17] px-2 py-1 font-mono text-xs text-[#E6DEC8] focus:border-[#C5A059] focus:outline-none"
+                className="border border-[var(--rule)] bg-transparent px-2.5 py-1.5 font-sans text-xs font-medium text-[var(--ink)] focus:border-[var(--ink)] focus:outline-none"
               >
                 {availableLanguages.map((lang, i) => (
-                  <option key={lang} value={lang}>
+                  <option
+                    key={lang}
+                    value={lang}
+                    className="bg-[var(--paper)] text-[var(--ink)]"
+                  >
                     {getLanguageLabel(lang)}
                     {i < 9 ? ` [${i + 1}]` : ""}
                   </option>
                 ))}
               </select>
-            </div>
 
-            {/* Side-by-side toggle */}
-            {availableLanguages.length >= 2 && (
-              <label className="flex cursor-pointer items-center gap-1.5 border border-[#C5A059]/30 bg-[#1C1A17] px-2 py-1 font-mono text-[11px] sm:text-xs text-[#E6DEC8] transition-colors hover:border-[#C5A059]">
-                <input
-                  type="checkbox"
-                  checked={sideBySide}
-                  onChange={(e) => setSideBySide(e.target.checked)}
-                  className="accent-[#C5A059]"
-                />
-                <span className="hidden sm:inline">COMPARATIVE VIEW [S]</span>
-                <span className="sm:hidden">COMPARE</span>
-              </label>
-            )}
+              {availableLanguages.length >= 2 && (
+                <button
+                  type="button"
+                  aria-pressed={sideBySide}
+                  onClick={() => setSideBySide((prev) => !prev)}
+                  className={`border px-2.5 py-1.5 font-sans text-xs font-medium transition-colors ${
+                    sideBySide
+                      ? "border-[var(--ink)] bg-[var(--ink)] text-[var(--bg)]"
+                      : "border-[var(--rule)] text-[var(--ink-muted)] hover:border-[var(--ink)] hover:text-[var(--ink)]"
+                  }`}
+                  title="Mode sejajar (shortcut: S)"
+                >
+                  Sejajar [S]
+                </button>
+              )}
 
-            {/* Second language selector */}
-            {sideBySide && (
-              <div className="flex items-center gap-1.5 sm:gap-2">
-                <span className="font-mono text-[10px] sm:text-xs text-[#8C8273]">VS.</span>
+              {sideBySide && availableLanguages.length >= 2 && (
                 <select
+                  aria-label="Pilih bahasa pembanding"
                   value={secondLanguage}
                   onChange={(e) => setSecondLanguage(e.target.value)}
-                  className="border border-[#C5A059]/40 bg-[#1C1A17] px-2 py-1 font-mono text-xs text-[#E6DEC8] focus:border-[#C5A059] focus:outline-none"
+                  className="border border-[var(--rule)] bg-transparent px-2 py-1.5 font-sans text-xs text-[var(--ink)] focus:border-[var(--ink)] focus:outline-none"
                 >
                   {availableLanguages
                     .filter((l) => l !== activeLanguage)
                     .map((lang) => (
-                      <option key={lang} value={lang}>
-                        {getLanguageLabel(lang)}
+                      <option
+                        key={lang}
+                        value={lang}
+                        className="bg-[var(--paper)] text-[var(--ink)]"
+                      >
+                        vs. {getLanguageLabel(lang)}
                       </option>
                     ))}
                 </select>
+              )}
+
+              {hasRubyMarkup && (
+                <button
+                  type="button"
+                  aria-pressed={showFurigana}
+                  onClick={() => setShowFurigana((prev) => !prev)}
+                  className={`border px-2.5 py-1.5 font-sans text-xs transition-colors ${
+                    showFurigana
+                      ? "border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]"
+                      : "border-[var(--rule)] text-[var(--ink-muted)]"
+                  }`}
+                  title="Tampilkan/sembunyikan furigana (shortcut: F)"
+                >
+                  ふりがな [F]
+                </button>
+              )}
+            </div>
+
+            <div className="flex items-center gap-1.5">
+              <div className="inline-flex border border-[var(--rule)] font-sans text-xs">
+                <button
+                  type="button"
+                  onClick={() => updateFontScale(-0.05)}
+                  className="px-2 py-1 text-[var(--ink-muted)] hover:bg-[var(--paper-hover)] hover:text-[var(--ink)]"
+                  aria-label="Perkecil ukuran huruf"
+                >
+                  A−
+                </button>
+                <button
+                  type="button"
+                  onClick={() => updateFontScale(0.05)}
+                  className="border-l border-[var(--rule)] px-2 py-1 text-[var(--ink-muted)] hover:bg-[var(--paper-hover)] hover:text-[var(--ink)]"
+                  aria-label="Perbesar ukuran huruf"
+                >
+                  A+
+                </button>
               </div>
+
+              <button
+                type="button"
+                onClick={handleCopyFull}
+                className="border border-[var(--rule)] px-2.5 py-1 font-sans text-xs text-[var(--ink)] transition-colors hover:border-[var(--ink)]"
+              >
+                {copiedFull ? "Tersalin" : "Salin"}
+              </button>
+            </div>
+          </div>
+
+          {/* Column Labels */}
+          <div
+            className={`mb-4 grid gap-7 pl-[42px] font-mono text-[10.5px] uppercase tracking-[0.08em] text-[var(--accent)] ${
+              sideBySide ? "grid-cols-1 md:grid-cols-2" : "grid-cols-1"
+            }`}
+          >
+            <span>{getLanguageLabel(activeLanguage)}</span>
+            {sideBySide && (
+              <span className="hidden md:block md:pl-6">
+                {getLanguageLabel(secondLanguage)}
+              </span>
             )}
           </div>
 
-          <div className="hidden sm:block font-mono text-[10px] tracking-widest text-[#8C8273]">
-            DIALECTS AVAILABLE: {availableLanguages.length}
-          </div>
-        </div>
-      </div>
-
-      {/* Dedicated Marginalia / Note Container */}
-      <AnimatePresence>
-        {!sideBySide && activeNote && (
-          <motion.section
-            key={`note-${noteLanguage}-${activeNote}`}
-            initial={{ opacity: 0, y: 6 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -6 }}
-            transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-            aria-label="Translator Marginalia and Dossier Notes"
-            className="relative border border-[#C5A059]/40 bg-[#1C1A17] p-3.5 sm:p-6"
-          >
-            {/* 4 Corner Diamonds */}
-            <div className="absolute -top-1 -left-1 h-1.5 w-1.5 rotate-45 border border-[#C5A059] bg-[#141311]" />
-            <div className="absolute -top-1 -right-1 h-1.5 w-1.5 rotate-45 border border-[#C5A059] bg-[#141311]" />
-            <div className="absolute -bottom-1 -left-1 h-1.5 w-1.5 rotate-45 border border-[#C5A059] bg-[#141311]" />
-            <div className="absolute -bottom-1 -right-1 h-1.5 w-1.5 rotate-45 border border-[#C5A059] bg-[#141311]" />
-
-            {/* Inset Hairline Rule */}
-            <div className="pointer-events-none absolute inset-1 sm:inset-1.5 border border-[#C5A059]/15" />
-
-            {/* Header Docket */}
-            <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-[#C5A059]/20 pb-2">
-              <div className="flex items-center gap-1.5 sm:gap-2">
-                <span className="text-xs text-[#C5A059]">❖</span>
-                <h3 className="font-mono text-[11px] sm:text-xs font-bold uppercase tracking-widest text-[#E6DEC8]">
-                  MARGINALIA // {getLanguageLabel(noteLanguage)}
-                </h3>
-              </div>
-              <span className="font-mono text-[9px] sm:text-[10px] tracking-widest text-[#8C8273]">
-                ARCHIVAL NOTE
-              </span>
+          {/* Lyrics Content */}
+          {canAlignStanzas ? (
+            <div>
+              {primaryStanzas.map((stanza, idx) => {
+                const isMarked = markedStanza === idx;
+                return (
+                  <div
+                    key={idx}
+                    onClick={() =>
+                      setMarkedStanza((prev) => (prev === idx ? null : idx))
+                    }
+                    className={`group mb-7 grid cursor-pointer grid-cols-[28px_1fr] gap-3 border-l-2 pl-2.5 transition-colors ${
+                      isMarked
+                        ? "border-[var(--accent)]"
+                        : "border-transparent hover:border-[var(--rule-strong)]"
+                    }`}
+                    title="Klik untuk menandai bait"
+                  >
+                    <span className="pt-1 font-mono text-[11px] text-[var(--ink-faint)] tabular">
+                      {String(idx + 1).padStart(2, "0")}
+                    </span>
+                    <div className="grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-7">
+                      <div
+                        className={`lyric-body ${
+                          activeLanguage === "original" ? "is-original" : ""
+                        }`}
+                      >
+                        <ReactMarkdown
+                          remarkPlugins={[remarkBreaks, remarkGfm]}
+                          rehypePlugins={[rehypeRaw]}
+                        >
+                          {preprocessFurigana(stanza)}
+                        </ReactMarkdown>
+                      </div>
+                      <div
+                        className={`lyric-body border-t border-dashed border-[var(--rule)] pt-3 text-[var(--ink-muted)] md:border-t-0 md:border-l md:border-solid md:pl-6 md:pt-0 ${
+                          secondLanguage === "original" ? "is-original" : ""
+                        }`}
+                      >
+                        <ReactMarkdown
+                          remarkPlugins={[remarkBreaks, remarkGfm]}
+                          rehypePlugins={[rehypeRaw]}
+                        >
+                          {preprocessFurigana(secondaryStanzas[idx])}
+                        </ReactMarkdown>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
             </div>
-
-            {/* Note Content */}
-            <div className="prose prose-invert max-w-none font-serif text-xs sm:text-sm italic text-[#E6DEC8]/95 leading-relaxed">
-              <ReactMarkdown
-                remarkPlugins={[remarkBreaks, remarkGfm]}
-                rehypePlugins={[rehypeRaw]}
+          ) : sideBySide ? (
+            /* Fallback 2-column when stanza counts differ */
+            <div className="grid grid-cols-1 gap-8 md:grid-cols-2 md:gap-9">
+              <div
+                className={`lyric-body space-y-6 ${
+                  activeLanguage === "original" ? "is-original" : ""
+                }`}
               >
-                {activeNote}
-              </ReactMarkdown>
-            </div>
-          </motion.section>
-        )}
-      </AnimatePresence>
-
-      {/* Lyrics Transcripts */}
-      <AnimatePresence mode="wait">
-        <motion.div
-          key={
-            sideBySide
-              ? `dual-${activeLanguage}-${secondLanguage}`
-              : `single-${activeLanguage}`
-          }
-          initial={{ opacity: 0, y: 6 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: -6 }}
-          transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-        >
-          {sideBySide ? (
-            <div className="grid gap-6 md:grid-cols-2">
-              <LyricsPane
-                label={getLanguageLabel(activeLanguage)}
-                content={song.languages[activeLanguage]?.content ?? ""}
-                expanded
-              />
-              <LyricsPane
-                label={getLanguageLabel(secondLanguage)}
-                content={song.languages[secondLanguage]?.content ?? ""}
-                expanded
-              />
+                <ReactMarkdown
+                  remarkPlugins={[remarkBreaks, remarkGfm]}
+                  rehypePlugins={[rehypeRaw]}
+                >
+                  {preprocessFurigana(primaryContent)}
+                </ReactMarkdown>
+              </div>
+              <div
+                className={`lyric-body space-y-6 border-t border-[var(--rule)] pt-6 text-[var(--ink-muted)] md:border-t-0 md:border-l md:pl-7 md:pt-0 ${
+                  secondLanguage === "original" ? "is-original" : ""
+                }`}
+              >
+                <ReactMarkdown
+                  remarkPlugins={[remarkBreaks, remarkGfm]}
+                  rehypePlugins={[rehypeRaw]}
+                >
+                  {preprocessFurigana(secondaryContent)}
+                </ReactMarkdown>
+              </div>
             </div>
           ) : (
-            <LyricsPane
-              label={getLanguageLabel(activeLanguage)}
-              content={song.languages[activeLanguage]?.content ?? ""}
-            />
+            /* Single-language view with stanza margin numbers & shiori mark */
+            <div>
+              {primaryStanzas.map((stanza, idx) => {
+                const isMarked = markedStanza === idx;
+                return (
+                  <div
+                    key={idx}
+                    onClick={() =>
+                      setMarkedStanza((prev) => (prev === idx ? null : idx))
+                    }
+                    className={`mb-7 grid cursor-pointer grid-cols-[28px_1fr] gap-3 border-l-2 pl-2.5 transition-colors ${
+                      isMarked
+                        ? "border-[var(--accent)]"
+                        : "border-transparent hover:border-[var(--rule-strong)]"
+                    }`}
+                    title="Klik untuk menandai bait"
+                  >
+                    <span className="pt-1 font-mono text-[11px] text-[var(--ink-faint)] tabular">
+                      {String(idx + 1).padStart(2, "0")}
+                    </span>
+                    <div
+                      className={`lyric-body ${
+                        activeLanguage === "original" ? "is-original" : ""
+                      }`}
+                    >
+                      <ReactMarkdown
+                        remarkPlugins={[remarkBreaks, remarkGfm]}
+                        rehypePlugins={[rehypeRaw]}
+                      >
+                        {preprocessFurigana(stanza)}
+                      </ReactMarkdown>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
           )}
-        </motion.div>
-      </AnimatePresence>
 
-      {/* Keyboard shortcuts footnote (desktop only) */}
-      <div className="hidden sm:block border-t border-[#C5A059]/20 pt-4 font-mono text-[11px] text-[#8C8273]">
-        <span className="text-[#C5A059]">❖ CONTROL KEYS:</span> Numbers 1–
-        {availableLanguages.length} switch dialect transcript // Press [S] to
-        toggle comparative side-by-side view.
+          {/* Marginalia / Translator Note */}
+          {activeNote && (
+            <aside className="mt-10 border-l-2 border-[var(--accent)] bg-[var(--paper)] px-5 py-4 text-[15px] leading-relaxed text-[var(--ink-muted)]">
+              <p className="mb-1.5 font-sans text-[11.5px] font-semibold tracking-[0.03em] text-[var(--ink)]">
+                Catatan Penerjemah · {getLanguageLabel(noteLanguage)}
+              </p>
+              <div className="prose prose-sm max-w-none font-serif text-[var(--ink-muted)]">
+                <ReactMarkdown
+                  remarkPlugins={[remarkBreaks, remarkGfm]}
+                  rehypePlugins={[rehypeRaw]}
+                >
+                  {activeNote}
+                </ReactMarkdown>
+              </div>
+            </aside>
+          )}
+
+          {/* Colophon */}
+          <div className="mt-10 border-t border-[var(--rule)] pt-4 font-sans text-[12px] text-[var(--ink-faint)]">
+            Shortcut: <kbd className="font-mono">1–{availableLanguages.length}</kbd> ganti bahasa ·{" "}
+            <kbd className="font-mono">S</kbd> mode sejajar ·{" "}
+            <kbd className="font-mono">F</kbd> toggle furigana ·{" "}
+            <kbd className="font-mono">T</kbd> tema · klik bait untuk memberi penanda.
+          </div>
+        </section>
+
+        {/* Outer vertical Hashira running title */}
+        <div
+          className="hashira sticky top-[92px] hidden lg:block"
+          aria-hidden="true"
+        >
+          {metadata.title_original || metadata.title}
+        </div>
       </div>
     </article>
-  );
-}
-
-function preprocessFurigana(content: string): string {
-  return content.replace(
-    /\{([^|{}]+)\|([^|{}]+)\}/g,
-    (_match, base: string, reading: string) =>
-      `<ruby>${base}<rp>(</rp><rt>${reading}</rt><rp>)</rp></ruby>`
-  );
-}
-
-function LyricsPane({
-  label,
-  content,
-  expanded,
-}: {
-  label: string;
-  content: string;
-  expanded?: boolean;
-}) {
-  const [copied, setCopied] = useState(false);
-
-  const handleCopy = async () => {
-    try {
-      await navigator.clipboard.writeText(content);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    } catch {
-      // Fallback
-    }
-  };
-
-  return (
-    <div
-      className={`relative border border-[#C5A059]/40 bg-[#1C1A17] p-3.5 sm:p-6 transition-colors duration-500 hover:border-[#C5A059] ${
-        expanded ? "min-h-[60vh]" : ""
-      }`}
-    >
-      {/* 4 Corner Diamonds */}
-      <div className="absolute -top-1 -left-1 h-1.5 w-1.5 rotate-45 border border-[#C5A059] bg-[#141311]" />
-      <div className="absolute -top-1 -right-1 h-1.5 w-1.5 rotate-45 border border-[#C5A059] bg-[#141311]" />
-      <div className="absolute -bottom-1 -left-1 h-1.5 w-1.5 rotate-45 border border-[#C5A059] bg-[#141311]" />
-      <div className="absolute -bottom-1 -right-1 h-1.5 w-1.5 rotate-45 border border-[#C5A059] bg-[#141311]" />
-
-      {/* Inset Hairline Rule */}
-      <div className="pointer-events-none absolute inset-1 sm:inset-1.5 border border-[#C5A059]/15" />
-
-      {/* Docket Header */}
-      <div className="mb-4 sm:mb-6 flex items-center justify-between gap-2 border-b border-[#C5A059]/20 pb-2.5">
-        <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
-          <span className="text-xs text-[#C5A059]">❖</span>
-          <h3 className="font-mono text-[11px] sm:text-xs font-bold uppercase tracking-wider sm:tracking-widest text-[#E6DEC8] truncate">
-            {label} TRANSCRIPT
-          </h3>
-        </div>
-        <button
-          onClick={handleCopy}
-          className="flex shrink-0 items-center gap-1.5 border border-[#C5A059]/40 bg-[#141311] px-2 sm:px-2.5 py-1 font-mono text-[10px] tracking-wider text-[#C5A059] transition-all duration-300 hover:border-[#C5A059] hover:bg-[#25221E]"
-          title="Duplicate transcript to clipboard"
-        >
-          {copied ? (
-            <>
-              <Check className="h-3 w-3 text-[#7A9A80]" />
-              <span>DUPLICATED</span>
-            </>
-          ) : (
-            <>
-              <Copy className="h-3 w-3" />
-              <span>COPY<span className="hidden xs:inline"> TRANSCRIPT</span></span>
-            </>
-          )}
-        </button>
-      </div>
-
-      {/* Transcript Text */}
-      <div className="prose prose-invert max-w-none font-serif text-sm sm:text-base text-[#E6DEC8] leading-relaxed sm:leading-loose">
-        <ReactMarkdown
-          remarkPlugins={[remarkBreaks, remarkGfm]}
-          rehypePlugins={[rehypeRaw]}
-        >
-          {preprocessFurigana(content)}
-        </ReactMarkdown>
-      </div>
-    </div>
   );
 }

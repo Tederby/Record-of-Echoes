@@ -1,122 +1,216 @@
 @import "tailwindcss";
 @plugin "@tailwindcss/typography";
 
-:root {
-  --background: #141311;
-  --foreground: #E6DEC8;
-  --panel: #1C1A17;
-  --panel-elevated: #25221E;
-  --brass: #C5A059;
-  --brass-muted: #B38F48;
-  --vermilion: #A8422B;
-  --patina: #4A5D4E;
-  --ink-faded: #8C8273;
+:root,
+[data-theme="paper"] {
+  --bg: #f3efe6;
+  --paper: #faf7f0;
+  --paper-hover: #ebe4d6;
+  --ink: #191714;
+  --ink-muted: #5c554b;
+  --ink-faint: #847b6f;
+  --rule: #d5ccb9;
+  --rule-strong: #191714;
+  --accent: #b03122;
+  --accent-soft: rgba(176, 49, 34, 0.08);
+  --obi-bg: #191714;
+  --obi-ink: #f3efe6;
+  --lyric-size: 1.15rem;
+}
+
+[data-theme="night"] {
+  --bg: #12110f;
+  --paper: #1a1815;
+  --paper-hover: #22201c;
+  --ink: #e9e2d4;
+  --ink-muted: #9f9688;
+  --ink-faint: #736b60;
+  --rule: #2d2923;
+  --rule-strong: #e9e2d4;
+  --accent: #d65745;
+  --accent-soft: rgba(214, 87, 69, 0.14);
+  --obi-bg: #e9e2d4;
+  --obi-ink: #12110f;
 }
 
 @theme inline {
-  --font-serif: var(--font-cinzel), var(--font-cormorant), Georgia, Cambria, serif;
-  --font-editorial: var(--font-cormorant), Georgia, serif;
-  --font-mono: var(--font-mono), "Courier Prime", "Space Mono", monospace;
-  --color-velvet-base: #141311;
-  --color-velvet-surface: #1C1A17;
-  --color-velvet-panel: #25221E;
-  --color-brass: #C5A059;
-  --color-brass-muted: #B38F48;
-  --color-vermilion: #A8422B;
-  --color-patina: #4A5D4E;
-  --color-ink-ivory: #E6DEC8;
-  --color-ink-faded: #8C8273;
+  --font-serif: var(--font-newsreader), var(--font-shippori), Georgia, serif;
+  --font-jp: var(--font-shippori), "Hiragino Mincho ProN", serif;
+  --font-sans: var(--font-plex-sans), -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, monospace;
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: var(--bg);
 }
 
 body {
-  background-color: #141311;
-  color: #E6DEC8;
-  font-family: var(--font-cormorant), Georgia, serif;
+  background-color: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-newsreader), var(--font-shippori), Georgia, serif;
   min-height: 100vh;
-  letter-spacing: 0.015em;
+  -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
+  transition: background-color 150ms ease, color 150ms ease;
 }
 
-/* Custom Clockwork Easing */
-.ease-clockwork {
-  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+/* Hanko seal emblem */
+.hanko {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 25px;
+  height: 25px;
+  border: 1.5px solid var(--accent);
+  color: var(--accent);
+  font-family: var(--font-shippori), serif;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1;
+  flex-shrink: 0;
 }
 
-/* Art Deco Framing */
-.deco-card {
+/* Vertical Obi Strip (Japanese book / CD belly band) */
+.obi-strip {
+  background-color: var(--obi-bg);
+  color: var(--obi-ink);
+  border-top: 3px solid var(--accent);
+  padding: 18px 15px 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.obi-vertical {
+  writing-mode: vertical-rl;
+  font-family: var(--font-shippori), serif;
+  font-size: 15px;
+  letter-spacing: 0.28em;
+  font-weight: 500;
+}
+
+@media (max-width: 639px) {
+  .obi-strip {
+    flex-direction: row;
+    padding: 10px 14px;
+    min-height: auto;
+  }
+
+  .obi-vertical {
+    writing-mode: horizontal-tb;
+    letter-spacing: 0.14em;
+    font-size: 14px;
+  }
+}
+
+/* Tipped-in print plate framing for thumbnails */
+.print-plate {
+  padding: 4px;
+  background-color: var(--paper);
+  border: 1px solid var(--rule);
+  transition: border-color 140ms ease;
+}
+
+.group:hover .print-plate {
+  border-color: var(--accent);
+}
+
+/* Pure CSS CD sleeve + subtle disc peek on hover (GPU-only transform) */
+.cd-sleeve {
   position: relative;
-  border: 1px solid rgba(197, 160, 89, 0.35);
-  background: #1C1A17;
-  transition: all 500ms cubic-bezier(0.22, 1, 0.36, 1);
+  display: block;
 }
 
-.deco-card:hover {
-  border-color: #C5A059;
-  background: #25221E;
-  transform: translateY(-2px);
-}
-
-.deco-inset {
-  border: 1px solid rgba(197, 160, 89, 0.15);
-}
-
-/* Corner Diamond Accents */
-.deco-corner-tl,
-.deco-corner-tr,
-.deco-corner-bl,
-.deco-corner-br {
+.cd-disc {
   position: absolute;
-  width: 6px;
-  height: 6px;
-  background-color: #141311;
-  border: 1px solid #C5A059;
-  transform: rotate(45deg);
-  z-index: 10;
-  transition: all 500ms cubic-bezier(0.22, 1, 0.36, 1);
+  top: 7%;
+  right: 3%;
+  width: 52%;
+  aspect-ratio: 1 / 1;
+  border-radius: 9999px;
+  background: radial-gradient(
+      circle at center,
+      var(--bg) 0 13%,
+      var(--rule-strong) 13% 15%,
+      transparent 15%
+    ),
+    conic-gradient(
+      from 25deg,
+      #2a2825,
+      #5f5a52,
+      #2a2825,
+      #7c766d,
+      #2a2825,
+      #524d46,
+      #2a2825
+    );
+  border: 1px solid var(--rule);
+  opacity: 0.9;
+  z-index: 0;
+  transform: translateX(0);
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
 }
 
-.deco-corner-tl { top: -3px; left: -3px; }
-.deco-corner-tr { top: -3px; right: -3px; }
-.deco-corner-bl { bottom: -3px; left: -3px; }
-.deco-corner-br { bottom: -3px; right: -3px; }
-
-.group:hover .deco-corner-tl,
-.group:hover .deco-corner-tr,
-.group:hover .deco-corner-bl,
-.group:hover .deco-corner-br {
-  background-color: #C5A059;
-  transform: rotate(135deg);
+.group:hover .cd-disc {
+  transform: translateX(22%);
 }
 
-/* Furigana / Ruby text styling */
+/* Vertical Hashira running title on lyric sheets */
+.hashira {
+  writing-mode: vertical-rl;
+  font-family: var(--font-shippori), serif;
+  font-size: 13px;
+  letter-spacing: 0.36em;
+  color: var(--ink-faint);
+  padding-left: 10px;
+  border-left: 1px solid var(--rule);
+  user-select: none;
+}
+
+/* Furigana / Ruby typography */
 ruby {
   ruby-align: center;
 }
 
 ruby rt {
-  font-size: 0.6em;
+  font-size: 0.58em;
   font-weight: 500;
-  color: #C5A059;
-  opacity: 0.9;
-  letter-spacing: 0.05em;
-  font-family: var(--font-cormorant), Georgia, serif;
+  color: var(--accent);
+  font-family: var(--font-shippori), serif;
+  letter-spacing: 0.04em;
 }
 
-/* Spacing for lines with ruby annotations */
-.prose ruby {
-  line-height: 2.2;
+.no-furigana ruby rt {
+  display: none;
 }
 
-/* Classified Archive Stamp */
-.archive-stamp {
-  font-family: var(--font-mono), monospace;
-  font-size: 0.65rem;
-  letter-spacing: 0.25em;
-  text-transform: uppercase;
-  border: 1px solid #A8422B;
-  color: #C85A32;
-  padding: 0.15rem 0.5rem;
-  display: inline-block;
-  transform: rotate(-1.5deg);
-  background: rgba(168, 66, 43, 0.08);
+.lyric-body {
+  font-size: var(--lyric-size);
+  line-height: 1.82;
+}
+
+.lyric-body.is-original {
+  font-family: var(--font-shippori), serif;
+  font-size: calc(var(--lyric-size) * 0.9);
+  line-height: 2.1;
+}
+
+.lyric-body p {
+  margin: 0;
+}
+
+.lyric-body em {
+  font-style: italic;
+}
+
+.lyric-body strong {
+  font-weight: 600;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
 }

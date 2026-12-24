@@ -1,52 +1,143 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 const NAV_ITEMS = [
-  { href: "/", label: "Catalog", code: "01" },
-  { href: "/tags", label: "Classifications", code: "02" },
-  { href: "/artists", label: "Performers", code: "03" },
-  { href: "/about", label: "Archival Notes", code: "04" },
+  { href: "/", label: "Katalog" },
+  { href: "/artists", label: "Artis" },
+  { href: "/tags", label: "Tag" },
+  { href: "/about", label: "Tentang" },
 ];
 
 export default function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
+  const [theme, setTheme] = useState<"paper" | "night">("paper");
   const pathname = usePathname();
 
-  const toggleMenu = () => setIsOpen((prev) => !prev);
-  const closeMenu = () => setIsOpen(false);
+  useEffect(() => {
+    const current = document.documentElement.getAttribute("data-theme");
+    if (current === "night" || current === "paper") {
+      setTheme(current);
+    }
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (
+        e.target instanceof HTMLInputElement ||
+        e.target instanceof HTMLTextAreaElement ||
+        e.target instanceof HTMLSelectElement ||
+        e.metaKey ||
+        e.ctrlKey ||
+        e.altKey
+      ) {
+        return;
+      }
+      if (e.key === "t" || e.key === "T") {
+        toggleTheme();
+      }
+    };
+
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
+
+  const toggleTheme = () => {
+    const root = document.documentElement;
+    const current =
+      root.getAttribute("data-theme") === "night" ? "night" : "paper";
+    const next = current === "paper" ? "night" : "paper";
+    root.setAttribute("data-theme", next);
+    setTheme(next);
+    try {
+      localStorage.setItem("roe-theme", next);
+    } catch {
+      // ignore storage failure
+    }
+  };
 
   return (
-    <header className="sticky top-0 z-40 border-b border-[#C5A059]/30 bg-[#141311]/95 backdrop-blur-md">
-      <div className="mx-auto flex max-w-5xl items-center justify-between px-3.5 py-2.5 sm:px-6 sm:py-3">
-        {/* Brand / Crest */}
+    <header className="sticky top-0 z-30 border-b border-[var(--rule)] bg-[var(--bg)]">
+      <div className="mx-auto flex max-w-[1080px] items-center justify-between gap-4 px-5 py-3">
         <Link
           href="/"
-          onClick={closeMenu}
-          className="group flex items-center gap-2 sm:gap-2.5 transition-colors"
+          onClick={() => setIsOpen(false)}
+          className="inline-flex items-center gap-2.5 text-[var(--ink)]"
         >
-          <div className="relative flex h-7 w-7 sm:h-8 sm:w-8 items-center justify-center border border-[#C5A059]/60 bg-[#1C1A17] transition-all duration-500 group-hover:border-[#C5A059] group-hover:bg-[#25221E] shrink-0">
-            <span className="text-[11px] sm:text-xs text-[#C5A059] transition-transform duration-500 group-hover:rotate-45">
-              ❖
-            </span>
-            <div className="absolute -top-1 -left-1 h-1.5 w-1.5 rotate-45 border border-[#C5A059] bg-[#141311]" />
-            <div className="absolute -bottom-1 -right-1 h-1.5 w-1.5 rotate-45 border border-[#C5A059] bg-[#141311]" />
-          </div>
-          <div className="min-w-0">
-            <span className="block font-serif text-base sm:text-lg font-bold tracking-wider text-[#E6DEC8] transition-colors group-hover:text-[#C5A059] truncate">
-              RECORDS &amp; ECHOES
-            </span>
-            <span className="block font-mono text-[8px] sm:text-[9px] tracking-[0.2em] sm:tracking-[0.25em] text-[#8C8273] truncate">
-              TRANSLATION DOSSIER
-            </span>
-          </div>
+          <span className="hanko" aria-hidden="true">
+            訳
+          </span>
+          <span className="font-serif text-[18px] font-semibold tracking-[-0.015em]">
+            Record of Echoes
+          </span>
         </Link>
 
-        {/* Desktop Navigation Items */}
-        <nav aria-label="Main Navigation" className="hidden md:block">
-          <ul className="flex items-center gap-6">
+        {/* Desktop Nav */}
+        <div className="hidden items-center gap-6 md:flex">
+          <nav aria-label="Navigasi utama">
+            <ul className="flex items-center gap-5 font-sans text-[13px]">
+              {NAV_ITEMS.map((item) => {
+                const isActive =
+                  item.href === "/"
+                    ? pathname === "/"
+                    : pathname.startsWith(item.href);
+
+                return (
+                  <li key={item.href}>
+                    <Link
+                      href={item.href}
+                      className={`pb-0.5 transition-colors ${
+                        isActive
+                          ? "border-b border-[var(--accent)] font-medium text-[var(--ink)]"
+                          : "text-[var(--ink-muted)] hover:text-[var(--ink)]"
+                      }`}
+                    >
+                      {item.label}
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </nav>
+
+          <button
+            type="button"
+            onClick={toggleTheme}
+            className="border border-[var(--rule)] px-3 py-1.5 font-sans text-[12px] font-medium text-[var(--ink)] transition-colors hover:bg-[var(--paper-hover)]"
+            title="Ganti tema (shortcut: T)"
+          >
+            {theme === "paper" ? "Mode Malam" : "Mode Kertas"}
+          </button>
+        </div>
+
+        {/* Mobile Actions */}
+        <div className="flex items-center gap-2 md:hidden">
+          <button
+            type="button"
+            onClick={toggleTheme}
+            className="border border-[var(--rule)] px-2.5 py-1 font-sans text-[12px] text-[var(--ink)]"
+          >
+            {theme === "paper" ? "Malam" : "Kertas"}
+          </button>
+          <button
+            type="button"
+            onClick={() => setIsOpen((prev) => !prev)}
+            aria-expanded={isOpen}
+            aria-label={isOpen ? "Tutup menu" : "Buka menu"}
+            className="border border-[var(--rule)] px-2.5 py-1 font-sans text-[12px] font-medium text-[var(--ink)]"
+          >
+            {isOpen ? "Tutup" : "Menu"}
+          </button>
+        </div>
+      </div>
+
+      {/* Mobile Drawer */}
+      {isOpen && (
+        <nav
+          aria-label="Navigasi seluler"
+          className="border-t border-[var(--rule)] bg-[var(--paper)] px-5 py-3 md:hidden"
+        >
+          <ul className="divide-y divide-[var(--rule)] font-sans text-sm">
             {NAV_ITEMS.map((item) => {
               const isActive =
                 item.href === "/"
@@ -57,118 +148,21 @@ export default function Navbar() {
                 <li key={item.href}>
                   <Link
                     href={item.href}
-                    className={`group relative flex flex-col py-1 text-xs tracking-[0.18em] uppercase transition-colors duration-300 ${
-                      isActive ? "text-[#C5A059]" : "text-[#E6DEC8]/80 hover:text-[#C5A059]"
+                    onClick={() => setIsOpen(false)}
+                    className={`block py-2.5 ${
+                      isActive
+                        ? "font-medium text-[var(--accent)]"
+                        : "text-[var(--ink)]"
                     }`}
                   >
-                    <span className="flex items-center gap-1 font-serif">
-                      <span
-                        className={`font-mono text-[9px] transition-colors ${
-                          isActive ? "text-[#C5A059]" : "text-[#8C8273] group-hover:text-[#C5A059]"
-                        }`}
-                      >
-                        {item.code}.
-                      </span>
-                      {item.label}
-                    </span>
-
-                    {/* Brass Line Unfurling */}
-                    <span className="relative mt-1 block h-[1px] w-full overflow-hidden">
-                      <span
-                        className={`absolute inset-0 origin-center bg-[#C5A059] transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                          isActive ? "scale-x-100" : "scale-x-0 group-hover:scale-x-100"
-                        }`}
-                      />
-                    </span>
+                    {item.label}
                   </Link>
                 </li>
               );
             })}
           </ul>
         </nav>
-
-        {/* Mobile Navigation Toggle (Archival Brass Docket Button) */}
-        <div className="flex items-center md:hidden">
-          <button
-            onClick={toggleMenu}
-            aria-expanded={isOpen}
-            aria-label={isOpen ? "Close archival dossier index" : "Open archival dossier index"}
-            className="group relative flex items-center gap-1.5 border border-[#C5A059]/50 bg-[#1C1A17] px-2.5 py-1.5 font-mono text-[11px] uppercase tracking-widest text-[#C5A059] transition-all duration-300 hover:border-[#C5A059] hover:bg-[#25221E] active:scale-95"
-          >
-            {/* Corner diamond accents */}
-            <div className="absolute -top-1 -left-1 h-1 w-1 rotate-45 border border-[#C5A059] bg-[#141311] group-hover:bg-[#C5A059]" />
-            <div className="absolute -bottom-1 -right-1 h-1 w-1 rotate-45 border border-[#C5A059] bg-[#141311] group-hover:bg-[#C5A059]" />
-
-            <span className="transition-transform duration-300 text-xs">
-              {isOpen ? "✕" : "❖"}
-            </span>
-            <span>{isOpen ? "CLOSE" : "INDEX"}</span>
-          </button>
-        </div>
-      </div>
-
-      {/* Mobile Archival Fold-out Drawer */}
-      <div
-        className={`md:hidden overflow-hidden border-t border-[#C5A059]/25 bg-[#141311]/98 transition-all duration-400 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-          isOpen ? "max-h-96 opacity-100" : "max-h-0 opacity-0 pointer-events-none"
-        }`}
-      >
-        <div className="p-3">
-          <div className="border border-[#C5A059]/20 bg-[#1C1A17]/70 p-1.5">
-            <div className="border border-[#C5A059]/10 p-2">
-              <div className="mb-2 flex items-center justify-between border-b border-[#C5A059]/20 pb-1.5 font-mono text-[9px] tracking-[0.2em] text-[#8C8273]">
-                <span className="flex items-center gap-1 text-[#C5A059]">
-                  <span>✦</span> ARCHIVE NAVIGATION
-                </span>
-                <span>DOSSIER V.66</span>
-              </div>
-
-              <ul className="space-y-1">
-                {NAV_ITEMS.map((item) => {
-                  const isActive =
-                    item.href === "/"
-                      ? pathname === "/"
-                      : pathname.startsWith(item.href);
-
-                  return (
-                    <li key={item.href}>
-                      <Link
-                        href={item.href}
-                        onClick={closeMenu}
-                        className={`group flex items-center justify-between border px-3 py-2.5 font-serif text-sm tracking-wide transition-all duration-300 ${
-                          isActive
-                            ? "border-[#C5A059] bg-[#25221E] text-[#C5A059]"
-                            : "border-transparent text-[#E6DEC8] hover:border-[#C5A059]/40 hover:bg-[#25221E]/60 hover:text-[#C5A059]"
-                        }`}
-                      >
-                        <span className="flex items-center gap-2.5">
-                          <span
-                            className={`font-mono text-xs ${
-                              isActive ? "text-[#C5A059]" : "text-[#8C8273]"
-                            }`}
-                          >
-                            [{item.code}]
-                          </span>
-                          <span>{item.label}</span>
-                        </span>
-                        <span
-                          className={`font-mono text-xs transition-transform duration-300 ${
-                            isActive
-                              ? "text-[#C5A059] translate-x-0.5"
-                              : "text-[#8C8273] group-hover:text-[#C5A059] group-hover:translate-x-0.5"
-                          }`}
-                        >
-                          ➔
-                        </span>
-                      </Link>
-                    </li>
-                  );
-                })}
-              </ul>
-            </div>
-          </div>
-        </div>
-      </div>
+      )}
     </header>
   );
 }

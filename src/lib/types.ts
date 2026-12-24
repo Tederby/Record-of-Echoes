@@ -4,7 +4,7 @@ export interface SongFrontmatter {
   artist: string;
   tags: string[];
 
-  // === Optional fields (existing) ===
+  // === Optional fields ===
   title_original?: string;
   album?: string;
   vocalist?: string;
@@ -14,8 +14,9 @@ export interface SongFrontmatter {
   translator_note?: string;
   source_url?: string;
   translated_date?: string;
+  cover?: string;
 
-  // === Optional fields (new) ===
+  // === Additional credits ===
   title_romaji?: string;
   mv?: string;
   lyricist?: string;
@@ -29,16 +30,8 @@ export interface SongLanguageContent {
   content: string;
 }
 
-/**
- * Language key is now dynamic — any .md filename (without extension) is a valid key.
- * Common keys: "indonesia", "english", "romaji", "original"
- */
 export type LanguageKey = string;
 
-/**
- * Display labels for known languages.
- * Unknown languages will have their key capitalized as fallback.
- */
 export const LANGUAGE_LABELS: Record<string, string> = {
   indonesia: "Indonesia",
   english: "English",
@@ -46,10 +39,6 @@ export const LANGUAGE_LABELS: Record<string, string> = {
   original: "原文",
 };
 
-/**
- * Get display label for a language key.
- * Falls back to capitalizing the key if not in LANGUAGE_LABELS.
- */
 export function getLanguageLabel(key: string): string {
   return (
     LANGUAGE_LABELS[key] ?? key.charAt(0).toUpperCase() + key.slice(1)
@@ -57,16 +46,28 @@ export function getLanguageLabel(key: string): string {
 }
 
 export interface Song {
-  slug: string[]; // e.g. ["Kenshi_Yonezu", "BOOTLEG", "Lemon"]
-  artistSlug: string; // "Kenshi_Yonezu"
-  metadata: SongFrontmatter; // merged from primary .md (priority-based)
+  slug: string[];
+  artistSlug: string;
+  metadata: SongFrontmatter;
   languages: Record<string, SongLanguageContent>;
-  availableLanguages: string[]; // e.g. ["original", "romaji", "indonesia", "english"]
-  searchableText: string; // precomputed lowercase string for search
+  availableLanguages: string[];
+  searchableText: string;
+}
+
+/**
+ * Lightweight projection for catalog/listing pages.
+ * Keeps homepage & index RSC payloads small by omitting raw lyrics text.
+ */
+export interface SongSummary {
+  slug: string[];
+  artistSlug: string;
+  metadata: SongFrontmatter;
+  availableLanguages: string[];
+  excerpt?: string;
 }
 
 export interface ArtistInfo {
-  slug: string; // folder name e.g. "Kenshi_Yonezu"
-  name: string; // display name e.g. "Kenshi Yonezu"
+  slug: string;
+  name: string;
   songCount: number;
 }

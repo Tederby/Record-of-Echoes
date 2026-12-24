@@ -3,90 +3,60 @@ import { getAllArtists } from "@/lib/lyrics";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Performers & Authors // Classified Ledger — Lyrics Translation",
-  description: "Archival ledger of composers, vocalists, and producers.",
+  title: "Artis — Record of Echoes",
+  description: "Indeks komposer, produser, dan vokalis di Record of Echoes.",
 };
 
 export default function ArtistsPage() {
-  const artists = getAllArtists();
+  const artists = getAllArtists().sort((a, b) =>
+    a.name.localeCompare(b.name, undefined, { sensitivity: "base" })
+  );
 
   return (
-    <div className="mx-auto max-w-5xl px-3.5 py-6 sm:px-6 sm:py-12">
-      {/* Broadsheet Masthead */}
-      <div className="relative mb-8 sm:mb-10 border border-[#C5A059]/30 bg-[#1C1A17] p-3.5 sm:p-8">
-        <div className="absolute -top-1 -left-1 h-2 w-2 rotate-45 border border-[#C5A059] bg-[#141311]" />
-        <div className="absolute -top-1 -right-1 h-2 w-2 rotate-45 border border-[#C5A059] bg-[#141311]" />
-        <div className="absolute -bottom-1 -left-1 h-2 w-2 rotate-45 border border-[#C5A059] bg-[#141311]" />
-        <div className="absolute -bottom-1 -right-1 h-2 w-2 rotate-45 border border-[#C5A059] bg-[#141311]" />
-
-        <div className="border border-[#C5A059]/15 p-3.5 sm:p-6">
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <div>
-              <div className="font-mono text-[9px] sm:text-[10px] tracking-[0.2em] sm:tracking-[0.25em] text-[#8C8273]">
-                INDEX LEDGER // SECTION III
-              </div>
-              <h1 className="mt-2 font-serif text-2xl xs:text-3xl font-bold tracking-wide text-[#E6DEC8] sm:text-4xl">
-                The <span className="italic text-[#C5A059]">Performers</span> &amp; Authors
-              </h1>
-              <p className="mt-1.5 font-serif text-sm sm:text-base italic text-[#8C8273]">
-                Registry of composers, vocaloids, synthesizers, and visual creators catalogued in the archives.
-              </p>
-            </div>
-
-            <div className="self-start sm:self-center">
-              <div className="archive-stamp text-[10px] sm:text-[0.65rem]">
-                REGISTERED // {artists.length} VOICES
-              </div>
-            </div>
-          </div>
+    <div className="mx-auto max-w-[1080px] px-5 pb-12">
+      <section className="grid grid-cols-1 items-end gap-6 border-b-[1.5px] border-[var(--rule-strong)] py-10 sm:grid-cols-[1fr_auto] sm:gap-9 sm:py-12">
+        <div>
+          <p className="mb-2 font-sans text-xs font-medium tracking-[0.04em] text-[var(--accent)]">
+            Indeks Artis
+          </p>
+          <h1 className="font-serif text-[2rem] font-medium leading-[1.08] tracking-[-0.02em] text-[var(--ink)] sm:text-[3rem]">
+            Produser &amp; Penyanyi
+          </h1>
+          <p className="mt-3 max-w-[52ch] font-serif text-[17px] text-[var(--ink-muted)]">
+            Daftar komposer, circle, dan pencipta lagu yang terjemahannya tersimpan di arsip ini.
+          </p>
         </div>
-      </div>
 
-      {/* Artists Ledger Grid */}
-      <div className="grid gap-3.5 sm:gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <aside className="obi-strip sm:min-h-[132px]" aria-hidden="true">
+          <span className="obi-vertical">作家一覧</span>
+          <span className="font-mono text-[10.5px] opacity-80 tabular">
+            {artists.length} artis
+          </span>
+        </aside>
+      </section>
+
+      <ul className="m-0 grid list-none grid-cols-1 gap-x-8 p-0 pt-2 sm:grid-cols-2 lg:grid-cols-3">
         {artists.map((artist, idx) => (
-          <Link
-            key={artist.slug}
-            href={`/${artist.slug}`}
-            className="group relative flex flex-col justify-between border border-[#C5A059]/40 bg-[#1C1A17] p-4 sm:p-5 transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1 hover:border-[#C5A059] hover:bg-[#25221E]"
-          >
-            {/* 4 Corner Rotating Diamonds */}
-            <div className="absolute -top-1 -left-1 h-1.5 w-1.5 rotate-45 border border-[#C5A059] bg-[#141311] transition-transform duration-500 group-hover:rotate-[135deg] group-hover:bg-[#C5A059]" />
-            <div className="absolute -top-1 -right-1 h-1.5 w-1.5 rotate-45 border border-[#C5A059] bg-[#141311] transition-transform duration-500 group-hover:rotate-[135deg] group-hover:bg-[#C5A059]" />
-            <div className="absolute -bottom-1 -left-1 h-1.5 w-1.5 rotate-45 border border-[#C5A059] bg-[#141311] transition-transform duration-500 group-hover:rotate-[135deg] group-hover:bg-[#C5A059]" />
-            <div className="absolute -bottom-1 -right-1 h-1.5 w-1.5 rotate-45 border border-[#C5A059] bg-[#141311] transition-transform duration-500 group-hover:rotate-[135deg] group-hover:bg-[#C5A059]" />
-
-            {/* Inset Hairline Rule */}
-            <div className="pointer-events-none absolute inset-1.5 border border-[#C5A059]/15 transition-colors duration-500 group-hover:border-[#C5A059]/35" />
-
-            {/* Header Docket */}
-            <div className="mb-4 flex items-center justify-between font-mono text-[9px] tracking-widest text-[#8C8273]">
-              <span>DOSSIER REF: #{String(idx + 1).padStart(3, "0")}</span>
-              <span className="text-[#C5A059]">❖</span>
-            </div>
-
-            {/* Content */}
-            <div>
-              <h2 className="font-serif text-xl font-bold tracking-wide text-[#E6DEC8] transition-colors group-hover:text-[#C5A059]">
-                {artist.name}
-              </h2>
-            </div>
-
-            {/* Footer Reel Count */}
-            <div className="mt-4 flex items-center justify-between border-t border-[#C5A059]/20 pt-3 font-mono text-xs text-[#8C8273]">
-              <span className="flex items-center gap-1.5">
-                <span className="text-[#C5A059]">◆</span>
-                <span>
-                  {artist.songCount} {artist.songCount === 1 ? "REEL" : "REELS"}
+          <li key={artist.slug}>
+            <Link
+              href={`/${artist.slug}`}
+              className="group flex items-baseline justify-between gap-4 border-b border-[var(--rule)] py-4 transition-colors hover:border-[var(--accent)]"
+            >
+              <div className="min-w-0">
+                <span className="mr-2.5 font-mono text-[11px] text-[var(--ink-faint)] tabular">
+                  {String(idx + 1).padStart(2, "0")}
                 </span>
+                <span className="font-serif text-[20px] font-medium text-[var(--ink)] transition-colors group-hover:text-[var(--accent)]">
+                  {artist.name}
+                </span>
+              </div>
+              <span className="shrink-0 font-mono text-[11.5px] text-[var(--ink-faint)] tabular">
+                {artist.songCount} lagu
               </span>
-              <span className="font-serif text-xs text-[#C5A059] transition-transform duration-500 group-hover:translate-x-1">
-                INSPECT ➔
-              </span>
-            </div>
-          </Link>
+            </Link>
+          </li>
         ))}
-      </div>
+      </ul>
     </div>
   );
 }

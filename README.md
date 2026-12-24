@@ -1,153 +1,146 @@
 <div align="center">
-  <img src="docs/assets/banner.png" alt="Records of Echoes Banner" width="100%">
+  <img src="docs/assets/banner.png" alt="Record of Echoes Banner" width="100%">
 
   <br />
   <br />
 
-### *The Archive of Decoded Japanese Soundscapes*
+### *Catatan Lirik & Gema*
 
 <p align="center">
-  <b>An enigmatic, mid-century occult archival index preserving decoded lyrics, translations, and phonographic records of Vocaloid and Japanese synthesized compositions.</b>
+  <b>Arsip terjemahan lirik Vocaloid dan J-Pop berbahasa Indonesia bergaya booklet CD Jepang (<i>kashi card</i>) — ringan, tenang dibaca, dan tanpa ornamen berlebihan.</b>
 </p>
 
-[![Next.js](https://img.shields.io/badge/Engine-Next.js_16_(Turbopack)-141311?style=for-the-badge&logo=nextdotjs&logoColor=C5A059&labelColor=1C1A17)](https://nextjs.org/)
-[![Tailwind CSS](https://img.shields.io/badge/Aesthetic-Tailwind_v4_Art_Deco-141311?style=for-the-badge&logo=tailwindcss&logoColor=C5A059&labelColor=1C1A17)](https://tailwindcss.com/)
-[![TypeScript](https://img.shields.io/badge/Ledger-TypeScript_5-141311?style=for-the-badge&logo=typescript&logoColor=C5A059&labelColor=1C1A17)](https://www.typescriptlang.org/)
-[![Deployment](https://img.shields.io/badge/Distribution-Vercel_SSG-141311?style=for-the-badge&logo=vercel&logoColor=C5A059&labelColor=1C1A17)](https://vercel.com/)
-
-<p align="center">
-  <code>RESTRICTED ACCESS</code> // <code>DECLASSIFIED DIVISION 1999</code> // <code>PURE-CSS DOSSIER</code>
-</p>
+[![Next.js](https://img.shields.io/badge/Engine-Next.js_16_(Turbopack)-191714?style=for-the-badge&logo=nextdotjs&logoColor=F3EFE6&labelColor=B03122)](https://nextjs.org/)
+[![Tailwind CSS](https://img.shields.io/badge/Style-Tailwind_v4-191714?style=for-the-badge&logo=tailwindcss&logoColor=F3EFE6&labelColor=B03122)](https://tailwindcss.com/)
+[![TypeScript](https://img.shields.io/badge/Lang-TypeScript_5-191714?style=for-the-badge&logo=typescript&logoColor=F3EFE6&labelColor=B03122)](https://www.typescriptlang.org/)
+[![Deployment](https://img.shields.io/badge/Deploy-Vercel_SSG-191714?style=for-the-badge&logo=vercel&logoColor=F3EFE6&labelColor=B03122)](https://vercel.com/)
 
 </div>
 
 ---
 
-## ❖ Archival Overview
+## Ringkasan
 
-**Records of Echoes** is a personal lyrics translation archive styled after 1960s British classified dossiers, occult archival ledgers, and 1920s Art Deco broadsheets (*"Reverse: 1999"* aesthetic). 
+**Record of Echoes** adalah arsip terjemahan lirik pribadi yang mengutamakan **rasa, atmosfer, dan irama baca** daripada terjemahan literal kata per kata. Seluruh lirik disimpan sebagai berkas Markdown biasa langsung di dalam repositori dan dikompilasi menjadi halaman statis (SSG) yang cepat tanpa basis data eksternal.
 
-Translations within this repository prioritize **semantic atmosphere and emotional resonance** over cold literal syntax. All transcripts are permanently catalogued as human-readable Markdown files directly within the repository structure, compiled at build time into an ultra-fast static web dossier without database dependencies.
+Desain antarmukanya terinspirasi dari **booklet lirik CD Jepang (*kashi card* / *bunkobon*)**: palet kertas hangat (*Paper*) dengan dukungan **Mode Malam (*Night*)**, *obi strip* (`帯`) kontekstual, segel hanko (`訳`), *hashira* (`柱`) vertikal di margin halaman lirik, dan bingkai thumbnail bergaya *tipped-in print plate* tanpa scrim gelap yang menutupi artwork MV.
 
 ---
 
-## ❖ Visual Transcripts (Screenshots)
+## Pratinjau Antarmuka
 
 <div align="center">
 
-### ✦ Catalog Ledger View (Homepage)
-> *Broadsheet masthead, declassified ledger statistics, full-color phonograph cards, and dial-controlled pagination.*
+### Katalog & Galeri CD Sleeve
+> *Daftar tipografis ringkas, sorotan lagu otomatis, dan mode Galeri dengan efek piringan CD mengintip (pure CSS).*
 
-![Homepage Screenshot Placeholder](docs/assets/mockup-home.png)
+![Record of Echoes Home Preview](docs/assets/mockup-home.png)
 
 <br />
 
-### ✦ Declassified Transcript View (Comparative Lyrics)
-> *Bilingual dual-manuscript comparative view, furigana ruby typography, and phonograph reel-to-reel broadcast player.*
+### Lembar Lirik & Mode Sejajar
+> *Perbandingan lirik selaras per bait lengkap dengan furigana, YouTube Lite Facade sticky, penanda bait, dan catatan penerjemah.*
 
-![Lyrics Detail Screenshot Placeholder](docs/assets/mockup-lyrics.png)
+![Record of Echoes Lyrics Preview](docs/assets/mockup-lyrics.png)
+
+<br />
+
+### Anotasi Furigana (`<ruby>`)
+> *Sintaks `{漢字|ふりがな}` dirender ke elemen `<ruby>` standar browser dengan toggle cepat (`[F]`).*
+
+![Furigana Preview](docs/assets/furigana.png)
 
 </div>
 
 ---
 
-## ❖ Key Capabilities & Archival Mechanics
+## Fitur Utama
 
-- **✦ Dynamic Multi-Dialect System**: Any `.md` manuscript placed inside a song docket is instantly indexed as an available dialect (Indonesian, English, Romaji, Original Japanese, etc.) without hardcoded configuration.
-- **✦ Comparative Manuscript View**: Press `[S]` to split the desk into a dual-column comparative inspection view, aligning the target translation directly against the original cipher.
-- **✦ Phonograph Broadcast Embed**: Automatic YouTube audio-visual player embedded inside an antique brass broadcast frame with reel-to-reel metadata.
-- **✦ Furigana Annotation Engine**: Custom preprocessor interpreting `{漢字|ふりがな}` markup into standard HTML `<ruby>` annotations with typography scaling.
-- **✦ Clockwork Horology Physics**: Pure-CSS 1920s Art Deco framing, rotating corner diamond nodes (`✦`), brass hairline rules, and velvety easing curves (`cubic-bezier(0.22, 1, 0.36, 1)`).
-- **✦ Multi-Token Fuzzy Search**: Real-time dossier query engine filtering by title, original Kanji, producer, MV creator, tags, or lyrical snippets.
-- **✦ Configurable Archival Pagination**: Dual-column catalog pagination with live record range counter and adjustable reel sizing (defaulting to 10 records / 5×2 grid).
-- **✦ Control Keys**: Rapid terminal navigation via number hotkeys `[1–9]` to switch dialects and `[S]` to toggle comparative view.
+- **Mode Baca Kertas & Malam**: Palet hangat *Paper* (`#F3EFE6`) dan *Night* (`#12110F`) lewat CSS variables tanpa kedip (*anti-FOUC*), bisa diganti dengan tombol header atau `[T]`.
+- **Mode Sejajar per Bait (`[S]`)**: Memecah teks berdasarkan bait dan menyelaraskan bahasa Indonesia dengan teks asli / romaji secara horizontal agar tidak meleset saat di-scroll (otomatis fallback ke 2 kolom jika jumlah bait berbeda).
+- **Daftar & Galeri CD Sleeve**: Mode *Daftar* untuk pemindaian cepat; mode *Galeri* menampilkan artwork MV dalam bingkai *tipped-in print plate* dengan efek piringan CD (*disc-peek*) murni CSS.
+- **YouTube Lite Facade**: Halaman lirik hanya menampilkan thumbnail bersih dulu—iframe YouTube (`youtube-nocookie.com`) baru dimuat saat tombol putar diklik.
+- **Furigana Toggle (`[F]`) & Ukuran Huruf (`A− / A+`)**: Sembunyikan/tampilkan furigana dengan 1 baris CSS dan sesuaikan ukuran font baca (tersimpan di `localStorage`).
+- **Shiori (Penanda Bait)**: Klik bait mana pun untuk meninggalkan garis merah penanda di sisi kiri saat mengikuti lagu.
+- **Payload Katalog Ringan**: Halaman katalog, artis, dan tag hanya menerima proyeksi metadata `SongSummary` tanpa teks lirik mentah.
+- **Tanpa Filter GPU Berat**: Tidak ada SVG `feTurbulence`, `backdrop-blur` berlapis, atau wrapper `framer-motion` yang memperlambat navigasi.
 
----
+### Pintasan Keyboard
 
-## ❖ Technical Architecture
-
-```text
-┌───────────────────────────────────────────────────────────────┐
-│                   RECORDS OF ECHOES ENGINE                    │
-├───────────────────────┬───────────────────────────────────────┤
-│ Framework             │ Next.js 16.2 (App Router + Turbopack) │
-│ Core Language         │ TypeScript 5                          │
-│ Styling Architecture  │ Tailwind CSS v4 + Pure CSS Art Deco   │
-│ Typography Engine     │ Cinzel, Cormorant Garamond, Space Mono│
-│ Content Storage       │ Markdown with YAML Frontmatter        │
-│ Parser Pipeline       │ gray-matter, react-markdown, remark   │
-│ Compilation Paradigm  │ 100% Static Site Generation (SSG)     │
-│ Production Host       │ Vercel Edge Network                   │
-└───────────────────────┴───────────────────────────────────────┘
-```
+| Tombol | Fungsi |
+| :--- | :--- |
+| `/` | Fokus ke kolom pencarian katalog |
+| `T` | Ganti tema Kertas / Malam |
+| `1–9` | Ganti bahasa lirik |
+| `S` | Aktifkan / nonaktifkan Mode Sejajar |
+| `F` | Tampilkan / sembunyikan furigana |
 
 ---
 
-## ❖ Content Structure & Archival Ledger
+## Struktur Konten
 
-All lyrical manuscripts reside inside the [`lyrics/`](file:///d:/18/Code/Js/lyrics-translation/lyrics) directory obeying an auditable file-tree hierarchy:
+Seluruh berkas lirik berada di dalam folder [`lyrics/`](lyrics/):
 
 ```text
 lyrics/
   └── Artist_Name/
-        ├── Album_Title/           [Optional: for album-specific dockets]
+        ├── Album_Title/           [Opsional: pengelompokan album]
         │     └── Song_Slug/
-        │           ├── original.md       ← Master docket (highest metadata priority)
-        │           ├── romaji.md         ← Transliterated phonetic script
-        │           ├── indonesia.md      ← Indonesian translation transcript
-        │           └── english.md        ← English translation transcript
+        │           ├── original.md       ← Prioritas metadata tertinggi
+        │           ├── romaji.md
+        │           ├── indonesia.md
+        │           └── english.md
         └── Single_Song_Slug/
               ├── original.md
-              └── [dialect].md     ← Automatically discovered dialects
+              └── [language].md     ← Bahasa terdeteksi otomatis
 ```
 
-### Metadata Priority Chain
+### Urutan Prioritas Metadata
 
-Metadata is extracted according to strict provenance order:
-1. `original.md` *(Primary record)*
+1. `original.md`
 2. `romaji.md`
 3. `indonesia.md`
 4. `english.md`
-5. Other discovered dialect `.md` files (alphabetical fallback)
+5. Berkas `.md` lain secara alfabetis
 
 ---
 
-## ❖ Manuscript Formatting Specification
+## Format Frontmatter & Furigana
 
 <details>
-<summary><b>[ CLICK TO INSPECT YAML FRONTMATTER & FURIGANA MARKUP ]</b></summary>
+<summary><b>Lihat spesifikasi YAML frontmatter & sintaks furigana</b></summary>
 
 <br />
 
 ```markdown
 ---
-# === Required Docket Fields ===
+# === Field Wajib ===
 title: "Song Display Title"
 artist: "Producer / Circle Name"
-tags: ["vocaloid", "synthpop", "hatsune-miku"]
+tags: ["vocaloid", "hatsune-miku"]
 
-# === Optional Archival Metadata ===
+# === Field Opsional ===
 title_original: "曲のタイトル"
 title_romaji: "Kyoku no Taitoru"
-album: "Anthology / Album Title"
+album: "Album Title"
 vocalist: "Hatsune Miku"
 producer: "Primary Composer"
-mv: "Music Video Director / Studio"
+mv: "MV Director / Studio"
 arranger: "Sound Arranger"
-illustrator: "Key Animator / Illustrator"
+illustrator: "Key Illustrator"
 original_language: "ja"
-release_date: "1966-05-14"
-note: "Subjective emotional interpretation; preserves poetic cadence."
+release_date: "2026-07-30"
+translated_date: "2026-08-06"
 source_url: "https://www.youtube.com/watch?v=..."
-translated_date: "2026-11-07"
+cover: "https://..." # Opsional: override thumbnail MV
+note: "Catatan penerjemah atau referensi budaya."
 ---
 
-Lyrical transcript goes here with native markdown formatting.
+Bait pertama ditulis dengan jeda baris normal.
 
-Preserves natural verse breaks.
-*Italicized* phrases indicate whisper tracks.
+Bait kedua dipisahkan satu baris kosong agar selaras di Mode Sejajar.
 
-Furigana reading syntax:
+Sintaks furigana:
 {事切|ことき}れて、またね。
 {宛|あて}もなくただ{辿|たど}る{家路|いえじ}を、
 {他人事|ひとごと}のように{日々|ひび}を{眺|なが}めた。
@@ -157,84 +150,54 @@ Furigana reading syntax:
 
 ---
 
-## ❖ Metadata Field Reference
+## Pengembangan Lokal
 
-| Key | Integrity | Description |
-| :--- | :--- | :--- |
-| `title` | **Mandatory** | Canonical translated / display title |
-| `artist` | **Mandatory** | Main composer, author, or creative circle |
-| `tags` | **Mandatory** | Classification marks (genre, synthesizer, mood) |
-| `title_original` | Optional | Original script title (e.g. Kanji / Kana) |
-| `title_romaji` | Optional | Romanized transliteration |
-| `vocalist` | Optional | Performing vocal synthesizer or human singer |
-| `producer` | Optional | Track producer |
-| `mv` | Optional | Music video director / animation creator |
-| `arranger` | Optional | Acoustic / synthesizer arranger |
-| `illustrator` | Optional | Key illustrator / cover artist |
-| `album` | Optional | Parent compilation album |
-| `release_date` | Optional | Original publication date (`YYYY-MM-DD`) |
-| `note` | Optional | Marginalia commentary from the translator |
-| `source_url` | Optional | YouTube master recording link (auto-embeds player) |
-| `translated_date` | Optional | Date translation was registered (`YYYY-MM-DD`) |
+### Prasyarat
+- Node.js 18+ / 20+
+- npm 9+
 
----
+### Instalasi & Menjalankan
 
-## ❖ Developer Protocol
-
-### Prerequisites
-- Node.js 18.x or 20.x
-- npm 9+ or pnpm
-
-### Local Initialization
 ```bash
-# Clone the classified repository
-git clone https://github.com/username/lyrics-translation.git
+# Clone repositori
+git clone https://github.com/Tederby/Record-of-Echoes.git
 
-# Enter workspace
-cd lyrics-translation
+# Masuk ke folder proyek
+cd Record-of-Echoes
 
-# Install dependencies
+# Pasang dependensi
 npm install
 
-# Launch development environment (Turbopack enabled)
+# Jalankan server pengembangan
 npm run dev
 ```
 
-Browse the archive at [`http://localhost:3000`](http://localhost:3000).
+Buka [`http://localhost:3000`](http://localhost:3000) di browser.
 
-### Verification & Static Compilation
+### Verifikasi & Build
+
 ```bash
-# Run code health and hook lint verification
 npm run lint
-
-# Generate production static dossier (SSG - 71+ routes)
 npm run build
 ```
 
 ---
 
-## ❖ Archival Routing Ledger
+## Rute Halaman
 
-| Uniform Resource Identifier | Classification Function |
+| Rute | Fungsi |
 | :--- | :--- |
-| `/` | The Archive of Echoes Catalog Ledger & Search |
-| `/artists` | Registry of Performers, Authors & Synthesizers |
-| `/tags` | Thematic Taxonomy Index & Classification Marks |
-| `/about` | Curator's Foreword, Methodology & Legal Disclaimers |
-| `/[artist]` | Specific Performer Docket Ledger |
-| `/[artist]/[song]` | Declassified Song Manuscript (Single) |
-| `/[artist]/[album]/[song]` | Declassified Song Manuscript (Album-indexed) |
-| `/tags/[tag]` | Filtered Taxonomy Query Ledger |
+| `/` | Katalog utama, sorotan lagu, pencarian, dan toggle Daftar/Galeri |
+| `/artists` | Indeks produser dan penyanyi |
+| `/tags` | Indeks tag dan klasifikasi |
+| `/about` | Catatan kurator, pendekatan terjemahan, dan hak cipta |
+| `/[artist]` | Daftar lagu per artis |
+| `/[artist]/[song]` | Halaman lirik (single) |
+| `/[artist]/[album]/[song]` | Halaman lirik (album) |
+| `/tags/[tag]` | Daftar lagu per tag |
 
 ---
 
-## ❖ Intellectual Property & Declassified Legal Notice
+## Lisensi & Hak Cipta
 
-All original musical scores, phonograph masters, character illustrations, and poetic verses remain the exclusive intellectual patent of their respective composers, vocaloid engineers, and publishing syndicates.
-
-The translations indexed within **Records of Echoes** are personal, non-commercial cultural interpretations created under educational fair-use principles. Should any rights holder or composer request the redaction or withdrawal of an archived record, formal correspondence will receive immediate compliance.
-
-<div align="center">
-  <br />
-  <code>✦ END OF CLASSIFIED LEDGER REF: 1966.REV-99 ✦</code>
-</div>
+Seluruh komposisi musik, lirik asli, ilustrasi, dan video tetap menjadi hak milik pencipta, produser, dan penerbit masing-masing. Terjemahan di dalam **Record of Echoes** bersifat non-komersial dan dibuat sebagai arsip apresiasi budaya.
