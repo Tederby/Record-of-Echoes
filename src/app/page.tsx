@@ -19,20 +19,20 @@ export default function HomePage() {
   const artists = getAllArtists();
   const tags = getAllTags();
 
-  // Spotlight the song with the most language variants (tie-break: newest)
-  const spotlight =
+  // Feature the most recently translated song (tie-break: most language variants)
+  const latestSong =
     [...songs].sort(
       (a, b) =>
-        b.availableLanguages.length - a.availableLanguages.length ||
         (b.metadata.translated_date ?? "").localeCompare(
           a.metadata.translated_date ?? ""
-        )
+        ) ||
+        b.availableLanguages.length - a.availableLanguages.length
     )[0] ?? null;
 
-  const spotlightThumb = spotlight
-    ? spotlight.metadata.cover ||
-      (spotlight.metadata.source_url
-        ? getYouTubeThumbnail(spotlight.metadata.source_url, "hqdefault")
+  const latestThumb = latestSong
+    ? latestSong.metadata.cover ||
+      (latestSong.metadata.source_url
+        ? getYouTubeThumbnail(latestSong.metadata.source_url, "hqdefault")
         : null)
     : null;
 
@@ -64,55 +64,83 @@ export default function HomePage() {
         </aside>
       </section>
 
-      {/* Spotlight Song */}
-      {spotlight && (
+      {/* Latest Translation */}
+      {latestSong && (
         <Link
-          href={`/${spotlight.slug.join("/")}`}
-          className="group grid grid-cols-1 items-center gap-5 border-b border-[var(--rule)] py-7 sm:grid-cols-[280px_1fr] sm:gap-8"
+          href={`/${latestSong.slug.join("/")}`}
+          className="group -mx-3 grid grid-cols-1 items-center gap-5 border-b border-[var(--rule)] px-3 py-7 transition-colors hover:bg-[var(--paper)] sm:grid-cols-[296px_1fr] sm:gap-9 sm:py-8"
         >
-          <div className="print-plate">
-            <div className="aspect-video w-full overflow-hidden bg-[var(--paper-hover)]">
-              {spotlightThumb ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src={spotlightThumb}
-                  alt={spotlight.metadata.title}
-                  loading="eager"
-                  decoding="async"
-                  className="h-full w-full object-cover"
-                />
-              ) : (
-                <div className="flex h-full w-full items-center justify-center font-jp text-2xl text-[var(--ink-faint)]">
-                  音
-                </div>
-              )}
+          <div className="cd-sleeve pr-4">
+            <span className="cd-disc" aria-hidden="true" />
+            <div className="print-plate relative z-10">
+              <div className="aspect-video w-full overflow-hidden bg-[var(--paper-hover)]">
+                {latestThumb ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={latestThumb}
+                    alt={latestSong.metadata.title}
+                    loading="eager"
+                    decoding="async"
+                    className="h-full w-full object-cover"
+                  />
+                ) : (
+                  <div className="flex h-full w-full items-center justify-center font-jp text-2xl text-[var(--ink-faint)]">
+                    音
+                  </div>
+                )}
+              </div>
             </div>
           </div>
 
           <div className="min-w-0">
-            <p className="mb-1.5 font-sans text-[11px] font-semibold uppercase tracking-[0.06em] text-[var(--accent)]">
-              Booklet Spotlight · {spotlight.availableLanguages.length} Languages
-            </p>
-            <h2 className="font-serif text-[26px] font-medium leading-tight text-[var(--ink)] transition-colors group-hover:text-[var(--accent)]">
-              {spotlight.metadata.title}
+            <div className="mb-2 flex flex-wrap items-center gap-2 font-sans text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--accent)]">
+              <span className="border border-[var(--accent)] bg-[var(--accent-soft)] px-1.5 py-0.5 leading-none">
+                Latest
+              </span>
+              <span>
+                {latestSong.availableLanguages.length}{" "}
+                {latestSong.availableLanguages.length === 1
+                  ? "Language"
+                  : "Languages"}
+              </span>
+              {latestSong.metadata.translated_date && (
+                <span className="font-mono font-normal tracking-normal text-[var(--ink-faint)] tabular">
+                  · {latestSong.metadata.translated_date}
+                </span>
+              )}
+            </div>
+
+            <h2 className="font-serif text-[26px] font-medium leading-tight tracking-[-0.015em] text-[var(--ink)] transition-colors group-hover:text-[var(--accent)] sm:text-[30px]">
+              {latestSong.metadata.title}
             </h2>
-            {spotlight.metadata.title_original && (
+            {latestSong.metadata.title_original && (
               <p className="mt-1 font-jp text-sm text-[var(--ink-muted)]">
-                {spotlight.metadata.title_original}
+                {latestSong.metadata.title_original}
               </p>
             )}
-            {spotlight.excerpt && (
-              <p className="mt-3 border-l-2 border-[var(--rule)] pl-3.5 font-serif text-[15.5px] italic leading-relaxed text-[var(--ink-muted)]">
-                “{spotlight.excerpt}”
+            {latestSong.excerpt && (
+              <p className="mt-3 border-l-2 border-[var(--rule)] pl-3.5 font-serif text-[15.5px] italic leading-relaxed text-[var(--ink-muted)] transition-colors group-hover:border-[var(--accent)]">
+                “{latestSong.excerpt}”
               </p>
             )}
-            <p className="mt-3 font-sans text-[12.5px] text-[var(--ink-faint)]">
-              {spotlight.metadata.artist}
-              {spotlight.metadata.vocalist &&
-                ` · ${spotlight.metadata.vocalist}`}
-              {spotlight.metadata.translated_date &&
-                ` · ${spotlight.metadata.translated_date}`}
-            </p>
+
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-2 font-sans text-[12.5px]">
+              <p className="text-[var(--ink-faint)]">
+                {latestSong.metadata.artist}
+                {latestSong.metadata.vocalist &&
+                  latestSong.metadata.vocalist !== latestSong.metadata.artist &&
+                  ` · ${latestSong.metadata.vocalist}`}
+              </p>
+              <span className="inline-flex items-center gap-1 font-mono text-[11.5px] text-[var(--ink-muted)] transition-colors group-hover:text-[var(--accent)]">
+                Open booklet
+                <span
+                  aria-hidden="true"
+                  className="inline-block transition-transform duration-200 group-hover:translate-x-0.5"
+                >
+                  →
+                </span>
+              </span>
+            </div>
           </div>
         </Link>
       )}
