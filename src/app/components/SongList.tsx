@@ -151,7 +151,7 @@ export default function SongList({
       {/* Toolbar */}
       <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[var(--rule)] py-4">
         {showSearch ? (
-          <div className="min-w-[210px] flex-1 max-w-[390px]">
+          <div className="relative min-w-[210px] flex-1 max-w-[390px]">
             <input
               ref={searchInputRef}
               type="search"
@@ -160,13 +160,37 @@ export default function SongList({
                 setQuery(e.target.value);
                 setCurrentPage(1);
               }}
+              onKeyDown={(e) => {
+                if (e.key === "Escape") {
+                  if (query) {
+                    setQuery("");
+                    setCurrentPage(1);
+                  } else {
+                    searchInputRef.current?.blur();
+                  }
+                }
+              }}
               placeholder="Search title, producer, vocalist, tag... ( / )"
               aria-label="Search catalog"
-              className="w-full border-0 border-b border-[var(--rule)] bg-transparent py-1.5 font-sans text-sm text-[var(--ink)] placeholder:text-[var(--ink-faint)] focus:border-[var(--ink)] focus:outline-none"
+              className="w-full border-0 border-b border-[var(--rule)] bg-transparent py-1.5 pr-7 font-sans text-sm text-[var(--ink)] placeholder:text-[var(--ink-faint)] focus:border-[var(--ink)] focus:outline-none"
             />
+            {query && (
+              <button
+                type="button"
+                onClick={() => {
+                  setQuery("");
+                  setCurrentPage(1);
+                  searchInputRef.current?.focus();
+                }}
+                aria-label="Clear search"
+                className="absolute right-0 top-1/2 -translate-y-1/2 px-1.5 py-0.5 font-mono text-xs text-[var(--ink-faint)] transition-colors hover:text-[var(--ink)]"
+              >
+                ×
+              </button>
+            )}
           </div>
         ) : (
-          <span className="font-mono text-[11.5px] text-[var(--ink-faint)]">
+          <span className="font-mono text-[11.5px] text-[var(--ink-faint)] tabular">
             {sorted.length} {sorted.length === 1 ? "song" : "songs"}
           </span>
         )}
@@ -180,7 +204,7 @@ export default function SongList({
                 setSortBy(e.target.value as SortOption);
                 setCurrentPage(1);
               }}
-              className="border border-[var(--rule)] bg-transparent px-2.5 py-1.5 font-sans text-xs text-[var(--ink)] focus:border-[var(--ink)] focus:outline-none"
+              className="cursor-pointer border border-[var(--rule)] bg-transparent px-2.5 py-1.5 font-sans text-xs text-[var(--ink)] transition-colors hover:border-[var(--ink)] focus:border-[var(--ink)] focus:outline-none"
             >
               <option value="translated_desc" className="bg-[var(--paper)] text-[var(--ink)]">
                 Newest translation
@@ -215,7 +239,7 @@ export default function SongList({
               type="button"
               aria-pressed={layout === "list"}
               onClick={() => setLayout("list")}
-              className={`px-3 py-1.5 font-sans text-xs font-medium transition-colors ${
+              className={`cursor-pointer px-3 py-1.5 font-sans text-xs font-medium transition-colors ${
                 layout === "list"
                   ? "bg-[var(--ink)] text-[var(--bg)]"
                   : "text-[var(--ink-muted)] hover:bg-[var(--paper-hover)] hover:text-[var(--ink)]"
@@ -227,7 +251,7 @@ export default function SongList({
               type="button"
               aria-pressed={layout === "grid"}
               onClick={() => setLayout("grid")}
-              className={`border-l border-[var(--rule)] px-3 py-1.5 font-sans text-xs font-medium transition-colors ${
+              className={`cursor-pointer border-l border-[var(--rule)] px-3 py-1.5 font-sans text-xs font-medium transition-colors ${
                 layout === "grid"
                   ? "bg-[var(--ink)] text-[var(--bg)]"
                   : "text-[var(--ink-muted)] hover:bg-[var(--paper-hover)] hover:text-[var(--ink)]"
@@ -241,9 +265,24 @@ export default function SongList({
 
       {/* Results */}
       {sorted.length === 0 ? (
-        <p className="py-12 font-serif text-base italic text-[var(--ink-muted)]">
-          No songs match your search.
-        </p>
+        <div className="flex flex-wrap items-center justify-between gap-3 py-12">
+          <p className="font-serif text-base italic text-[var(--ink-muted)]">
+            No songs match your search.
+          </p>
+          {query && (
+            <button
+              type="button"
+              onClick={() => {
+                setQuery("");
+                setCurrentPage(1);
+                searchInputRef.current?.focus();
+              }}
+              className="cursor-pointer border border-[var(--rule)] px-3 py-1 font-sans text-xs text-[var(--ink)] transition-colors hover:border-[var(--ink)] hover:bg-[var(--paper-hover)]"
+            >
+              Clear search
+            </button>
+          )}
+        </div>
       ) : layout === "list" ? (
         <ul className="m-0 list-none p-0">
           {paginated.map((song, idx) => {
@@ -260,7 +299,7 @@ export default function SongList({
                   href={`/${song.slug.join("/")}`}
                   className="group grid grid-cols-[96px_1fr] items-center gap-x-3.5 gap-y-2 border-b border-[var(--rule)] px-1 py-3.5 transition-colors hover:bg-[var(--paper-hover)] sm:grid-cols-[30px_132px_1fr_auto_auto] sm:gap-x-4 sm:px-2.5 sm:py-4"
                 >
-                  <span className="hidden font-mono text-xs text-[var(--ink-faint)] sm:block">
+                  <span className="hidden font-mono text-xs text-[var(--ink-faint)] tabular sm:block">
                     {rowNum}
                   </span>
 
@@ -319,7 +358,7 @@ export default function SongList({
                     ))}
                   </div>
 
-                  <span className="hidden whitespace-nowrap text-right font-mono text-[11.5px] text-[var(--ink-faint)] sm:block">
+                  <span className="hidden whitespace-nowrap text-right font-mono text-[11.5px] text-[var(--ink-faint)] tabular sm:block">
                     {song.metadata.translated_date ?? "—"}
                   </span>
                 </Link>
@@ -397,7 +436,7 @@ export default function SongList({
                         </span>
                       ))}
                     </div>
-                    <span className="font-mono text-[11px] text-[var(--ink-faint)]">
+                    <span className="font-mono text-[11px] text-[var(--ink-faint)] tabular">
                       {song.metadata.translated_date ?? ""}
                     </span>
                   </div>
@@ -410,7 +449,7 @@ export default function SongList({
 
       {/* Pagination */}
       {sorted.length > 0 && (
-        <div className="mt-6 flex flex-wrap items-center justify-between gap-4 font-mono text-[11.5px] text-[var(--ink-faint)]">
+        <div className="mt-6 flex flex-wrap items-center justify-between gap-4 font-mono text-[11.5px] text-[var(--ink-faint)] tabular">
           <span>
             {startIdx}–{endIdx} of {sorted.length} {sorted.length === 1 ? "song" : "songs"}
           </span>
@@ -421,7 +460,8 @@ export default function SongList({
                 type="button"
                 onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
                 disabled={safePage === 1}
-                className="border border-[var(--rule)] px-2.5 py-1 text-[var(--ink)] disabled:opacity-30"
+                aria-label="Previous page"
+                className="cursor-pointer border border-[var(--rule)] px-2.5 py-1 text-[var(--ink)] transition-colors hover:border-[var(--ink)] hover:bg-[var(--paper-hover)] disabled:cursor-not-allowed disabled:opacity-30"
               >
                 ←
               </button>
@@ -434,7 +474,8 @@ export default function SongList({
                   setCurrentPage((p) => Math.min(totalPages, p + 1))
                 }
                 disabled={safePage === totalPages}
-                className="border border-[var(--rule)] px-2.5 py-1 text-[var(--ink)] disabled:opacity-30"
+                aria-label="Next page"
+                className="cursor-pointer border border-[var(--rule)] px-2.5 py-1 text-[var(--ink)] transition-colors hover:border-[var(--ink)] hover:bg-[var(--paper-hover)] disabled:cursor-not-allowed disabled:opacity-30"
               >
                 →
               </button>
@@ -449,7 +490,7 @@ export default function SongList({
                 setPageSize(Number(e.target.value));
                 setCurrentPage(1);
               }}
-              className="border border-[var(--rule)] bg-transparent px-1.5 py-1 text-[var(--ink)] focus:outline-none"
+              className="cursor-pointer border border-[var(--rule)] bg-transparent px-1.5 py-1 text-[var(--ink)] transition-colors hover:border-[var(--ink)] focus:outline-none"
             >
               <option value={6} className="bg-[var(--paper)] text-[var(--ink)]">
                 6
