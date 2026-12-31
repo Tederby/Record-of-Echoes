@@ -15,6 +15,7 @@
   --accent-soft: rgba(176, 49, 34, 0.08);
   --obi-bg: #191714;
   --obi-ink: #f3efe6;
+  --case-edge: rgba(25, 23, 20, 0.24);
   --lyric-size: 1.15rem;
 }
 
@@ -31,6 +32,7 @@
   --accent-soft: rgba(214, 87, 69, 0.14);
   --obi-bg: #e9e2d4;
   --obi-ink: #12110f;
+  --case-edge: rgba(233, 226, 212, 0.22);
 }
 
 @theme inline {
@@ -53,6 +55,17 @@ body {
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
   transition: background-color 150ms ease, color 150ms ease;
+}
+
+/* Static lightweight archival paper grain overlay (zero JS / zero reflow) */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 90;
+  opacity: 0.036;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
 ::selection {
@@ -79,6 +92,11 @@ body {
   font-weight: 600;
   line-height: 1;
   flex-shrink: 0;
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+a:hover .hanko {
+  transform: rotate(-6deg) scale(1.06);
 }
 
 /* Vertical Obi Strip (Japanese book / CD belly band) */
@@ -86,12 +104,13 @@ body {
   background-color: var(--obi-bg);
   color: var(--obi-ink);
   border-top: 3px solid var(--accent);
-  padding: 18px 15px 14px;
+  padding: 18px 14px 14px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  gap: 14px;
+  box-shadow: 0 16px 36px -16px rgba(25, 23, 20, 0.32);
 }
 
 .obi-vertical {
@@ -116,6 +135,170 @@ body {
   }
 }
 
+/* Hero 3D Jewel Case + Sliding Holographic CD */
+.hero-jewel-wrap {
+  position: relative;
+  width: 248px;
+  height: 248px;
+  transform-style: preserve-3d;
+  transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.hero-cd-disc {
+  position: absolute;
+  top: 8px;
+  left: 16px;
+  width: 232px;
+  height: 232px;
+  border-radius: 9999px;
+  background:
+    radial-gradient(
+      circle at center,
+      transparent 18%,
+      rgba(25, 23, 20, 0.78) 18.5%,
+      rgba(25, 23, 20, 0.78) 21%,
+      transparent 21.5%
+    ),
+    radial-gradient(
+      circle at center,
+      rgba(255, 255, 255, 0.6) 0%,
+      rgba(255, 255, 255, 0.12) 22%,
+      transparent 23%
+    ),
+    repeating-radial-gradient(
+      circle at center,
+      rgba(255, 255, 255, 0.06) 0px,
+      rgba(255, 255, 255, 0.06) 1px,
+      transparent 1px,
+      transparent 3px
+    ),
+    conic-gradient(
+      from 0deg,
+      #d7d3cb 0deg,
+      #e8b4bc 42deg,
+      #b8d8e8 92deg,
+      #d5e8c4 140deg,
+      #f1e2b8 190deg,
+      #d7c0e8 240deg,
+      #b5d7df 295deg,
+      #d7d3cb 360deg
+    );
+  box-shadow:
+    0 12px 28px rgba(0, 0, 0, 0.28),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.55);
+  transform: translateX(48px) rotate(0deg);
+  transition: transform 480ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+
+.hero-cd-disc::before {
+  content: "";
+  width: 42px;
+  height: 42px;
+  border-radius: 9999px;
+  background: var(--bg);
+  border: 6px solid rgba(255, 255, 255, 0.5);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.22);
+}
+
+.hero-cd-disc::after {
+  content: attr(data-code);
+  position: absolute;
+  bottom: 26px;
+  font-family: var(--font-plex-mono), monospace;
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  color: rgba(25, 23, 20, 0.68);
+}
+
+.hero-jewel-wrap:hover .hero-cd-disc,
+.hero-jewel-wrap.is-spinning .hero-cd-disc {
+  transform: translateX(76px) rotate(0deg);
+}
+
+.hero-jewel-wrap.is-spinning .hero-cd-disc {
+  animation: roeSpinDisc 7.5s linear infinite;
+}
+
+@keyframes roeSpinDisc {
+  from {
+    transform: translateX(76px) rotate(0deg);
+  }
+  to {
+    transform: translateX(76px) rotate(360deg);
+  }
+}
+
+.hero-jewel-case {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  background: var(--obi-bg);
+  border: 1px solid var(--case-edge);
+  box-shadow: 0 26px 56px -18px rgba(25, 23, 20, 0.44);
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: 19px 1fr;
+}
+
+.jewel-spine {
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.25),
+    rgba(0, 0, 0, 0.18)
+  );
+  border-right: 1px solid rgba(255, 255, 255, 0.24);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 0;
+}
+
+.jewel-spine::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    180deg,
+    transparent 0px,
+    transparent 4px,
+    rgba(255, 255, 255, 0.12) 4px,
+    rgba(255, 255, 255, 0.12) 5px
+  );
+  pointer-events: none;
+}
+
+.spine-text {
+  writing-mode: vertical-rl;
+  font-family: var(--font-plex-mono), monospace;
+  font-size: 8px;
+  letter-spacing: 0.14em;
+  color: rgba(255, 255, 255, 0.8);
+  z-index: 1;
+}
+
+.jewel-sheen {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    circle at var(--mx, 30%) var(--my, 25%),
+    rgba(255, 255, 255, 0.34),
+    rgba(255, 255, 255, 0.05) 35%,
+    transparent 65%
+  );
+  mix-blend-mode: overlay;
+  z-index: 3;
+}
+
 /* Tipped-in print plate framing for thumbnails */
 .print-plate {
   padding: 4px;
@@ -136,7 +319,7 @@ body {
   transform: scale(1.025);
 }
 
-/* Pure CSS CD sleeve + subtle disc peek on hover (GPU-only transform) */
+/* Pure CSS CD sleeve + holographic disc peek on hover (GPU-only transform) */
 .cd-sleeve {
   position: relative;
   display: block;
@@ -149,32 +332,163 @@ body {
   width: 52%;
   aspect-ratio: 1 / 1;
   border-radius: 9999px;
-  background: radial-gradient(
+  background:
+    radial-gradient(
       circle at center,
-      var(--bg) 0 13%,
-      var(--rule-strong) 13% 15%,
-      transparent 15%
+      var(--bg) 0 14%,
+      rgba(25, 23, 20, 0.65) 14% 17%,
+      transparent 17%
     ),
     conic-gradient(
       from 25deg,
-      #2a2825,
-      #5f5a52,
-      #2a2825,
-      #7c766d,
-      #2a2825,
-      #524d46,
-      #2a2825
+      #d7d3cb,
+      #e8b4bc,
+      #b8d8e8,
+      #d5e8c4,
+      #f1e2b8,
+      #d7c0e8,
+      #d7d3cb
     );
-  border: 1px solid var(--rule);
-  opacity: 0.9;
+  border: 1px solid rgba(25, 23, 20, 0.25);
+  opacity: 0.94;
   z-index: 0;
-  transform: translateX(0);
-  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+  transform: translateX(0) rotate(0deg);
+  transition: transform 360ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
   pointer-events: none;
 }
 
 .group:hover .cd-disc {
-  transform: translateX(22%);
+  transform: translateX(24%) rotate(95deg);
+}
+
+/* Mini disc peek behind list thumbnails */
+.row-mini-disc {
+  position: absolute;
+  top: 50%;
+  right: -4px;
+  width: 44px;
+  height: 44px;
+  border-radius: 9999px;
+  background:
+    radial-gradient(
+      circle at center,
+      var(--bg) 0 16%,
+      rgba(25, 23, 20, 0.55) 16% 20%,
+      transparent 20%
+    ),
+    conic-gradient(
+      #d7d3cb,
+      #e8b4bc,
+      #b8d8e8,
+      #d5e8c4,
+      #f1e2b8,
+      #d7c0e8,
+      #d7d3cb
+    );
+  border: 1px solid rgba(25, 23, 20, 0.22);
+  transform: translate(0, -50%) rotate(0deg);
+  transition: transform 340ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.group:hover .row-mini-disc {
+  transform: translate(16px, -50%) rotate(110deg);
+}
+
+/* Spinning mini CD indicator on SongDetail */
+.mini-spin-cd {
+  width: 28px;
+  height: 28px;
+  border-radius: 9999px;
+  flex-shrink: 0;
+  background: conic-gradient(
+    #d7d3cb,
+    #e8b4bc,
+    #b8d8e8,
+    #d5e8c4,
+    #f1e2b8,
+    #d7c0e8,
+    #d7d3cb
+  );
+  border: 1px solid var(--rule-strong);
+  position: relative;
+  animation: roeMiniSpin 6s linear infinite;
+}
+
+.mini-spin-cd.is-paused {
+  animation-play-state: paused;
+}
+
+.mini-spin-cd::after {
+  content: "";
+  position: absolute;
+  inset: 9px;
+  border-radius: 9999px;
+  background: var(--bg);
+  border: 1px solid var(--rule-strong);
+}
+
+@keyframes roeMiniSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Physical open-spread booklet center-fold crease shadow */
+.booklet-spread {
+  position: relative;
+  border: 1px solid var(--rule);
+  background-color: var(--paper);
+  padding: 20px 18px;
+}
+
+@media (min-width: 768px) {
+  .booklet-spread::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: calc(50% + 14px);
+    width: 30px;
+    transform: translateX(-50%);
+    pointer-events: none;
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      rgba(25, 23, 20, 0.05) 40%,
+      rgba(25, 23, 20, 0.13) 50%,
+      rgba(25, 23, 20, 0.04) 60%,
+      transparent 100%
+    );
+  }
+
+  [data-theme="night"] .booklet-spread::after {
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      rgba(0, 0, 0, 0.24) 40%,
+      rgba(0, 0, 0, 0.52) 50%,
+      rgba(0, 0, 0, 0.2) 60%,
+      transparent 100%
+    );
+  }
+}
+
+/* Traditional vertical Japanese typesetting mode (Tategaki) */
+.tategaki-wrap {
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+  max-height: 520px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 14px 8px;
+  width: 100%;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -183,12 +497,22 @@ body {
   }
 
   .print-plate img,
-  .cd-disc {
+  .cd-disc,
+  .row-mini-disc,
+  .hero-jewel-wrap,
+  .hero-cd-disc,
+  .hanko {
     transition: none;
   }
 
+  .hero-jewel-wrap.is-spinning .hero-cd-disc,
+  .mini-spin-cd {
+    animation: none;
+  }
+
   .group:hover .print-plate img,
-  .group:hover .cd-disc {
+  .group:hover .cd-disc,
+  .group:hover .row-mini-disc {
     transform: none;
   }
 }

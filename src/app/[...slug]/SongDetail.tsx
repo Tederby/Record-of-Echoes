@@ -9,6 +9,7 @@ import TagChip from "@/app/components/TagChip";
 import VideoEmbed from "@/app/components/VideoEmbed";
 import type { Song } from "@/lib/types";
 import { getLanguageLabel } from "@/lib/types";
+import { playSfx } from "@/lib/sfx";
 
 interface SongDetailProps {
   song: Song;
@@ -44,15 +45,18 @@ export default function SongDetail({ song }: SongDetailProps) {
     return others[0] ?? activeLanguage;
   });
   const [showFurigana, setShowFurigana] = useState(true);
+  const [verticalJp, setVerticalJp] = useState(false);
+  const [discSpinning, setDiscSpinning] = useState(true);
   const [fontScale, setFontScale] = useState<number>(1);
   const [markedStanza, setMarkedStanza] = useState<number | null>(null);
+  const [hoveredStanza, setHoveredStanza] = useState<number | null>(null);
   const [copiedFull, setCopiedFull] = useState(false);
 
   useEffect(() => {
     try {
       const saved = parseFloat(localStorage.getItem("roe-font-scale") ?? "1");
       if (!Number.isNaN(saved) && saved >= 0.85 && saved <= 1.3) {
-        setFontScale(saved);
+        queueMicrotask(() => setFontScale(saved));
       }
     } catch {
       // ignore
@@ -61,7 +65,10 @@ export default function SongDetail({ song }: SongDetailProps) {
 
   const updateFontScale = useCallback((delta: number) => {
     setFontScale((prev) => {
-      const next = Math.min(1.3, Math.max(0.85, Math.round((prev + delta) * 20) / 20));
+      const next = Math.min(
+        1.3,
+        Math.max(0.85, Math.round((prev + delta) * 20) / 20)
+      );
       try {
         localStorage.setItem("roe-font-scale", String(next));
       } catch {
@@ -69,6 +76,7 @@ export default function SongDetail({ song }: SongDetailProps) {
       }
       return next;
     });
+    playSfx("click");
   }, []);
 
   const handleLanguageChange = useCallback(
@@ -83,11 +91,16 @@ export default function SongDetail({ song }: SongDetailProps) {
           );
         }
       }
+      playSfx("click");
     },
     [secondLanguage, availableLanguages]
   );
 
-  // Keyboard shortcuts: 1-9 language, S side-by-side, F furigana
+  const hasOriginalVisible =
+    activeLanguage === "original" ||
+    (sideBySide && secondLanguage === "original");
+
+  // Keyboard shortcuts: 1-9 language, S side-by-side, F furigana, V vertical JP
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (
@@ -112,6 +125,7 @@ export default function SongDetail({ song }: SongDetailProps) {
         if (availableLanguages.length >= 2) {
           e.preventDefault();
           setSideBySide((prev) => !prev);
+          playSfx("snap");
         }
         return;
       }
@@ -119,12 +133,20 @@ export default function SongDetail({ song }: SongDetailProps) {
       if (e.key === "f" || e.key === "F") {
         e.preventDefault();
         setShowFurigana((prev) => !prev);
+        playSfx("click");
+        return;
+      }
+
+      if ((e.key === "v" || e.key === "V") && hasOriginalVisible) {
+        e.preventDefault();
+        setVerticalJp((prev) => !prev);
+        playSfx("snap");
       }
     };
 
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [availableLanguages, handleLanguageChange]);
+  }, [availableLanguages, handleLanguageChange, hasOriginalVisible]);
 
   const primaryContent = song.languages[activeLanguage]?.content ?? "";
   const secondaryContent = song.languages[secondLanguage]?.content ?? "";
@@ -140,6 +162,7 @@ export default function SongDetail({ song }: SongDetailProps) {
 
   const canAlignStanzas =
     sideBySide &&
+    !verticalJp &&
     primaryStanzas.length > 0 &&
     primaryStanzas.length === secondaryStanzas.length;
 
@@ -149,7 +172,7 @@ export default function SongDetail({ song }: SongDetailProps) {
 
   const targetNote = song.languages[activeLanguage]?.frontmatter?.note?.trim();
   const originalNote = song.languages["original"]?.frontmatter?.note?.trim();
-  const activeNote = sideBySide ? null : targetNote || originalNote || null;
+  const activeNote = targetNote || originalNote || null;
   const noteLanguage = targetNote ? activeLanguage : "original";
 
   const credits: { label: string; value: string | undefined }[] = [
@@ -168,6 +191,7 @@ export default function SongDetail({ song }: SongDetailProps) {
     try {
       await navigator.clipboard.writeText(primaryContent);
       setCopiedFull(true);
+      playSfx("snap");
       setTimeout(() => setCopiedFull(false), 1600);
     } catch {
       // ignore
@@ -186,9 +210,21 @@ export default function SongDetail({ song }: SongDetailProps) {
       <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-[276px_1fr_32px] lg:gap-11">
         {/* Sticky Left Sleeve / Liner Notes */}
         <aside className="border-t-2 border-[var(--rule-strong)] pt-4 lg:sticky lg:top-[72px]">
-          <h1 className="font-serif text-[28px] font-medium leading-[1.12] tracking-[-0.02em] text-[var(--ink)]">
-            {metadata.title}
-          </h1>
+          <div className="flex items-start justify-between gap-3">
+            <h1 className="font-serif text-[28px] font-medium leading-[1.12] tracking-[-0.02em] text-[var(--ink)]">
+              {metadata.title}
+            </h1>
+            <button
+              type="button"
+              onClick={() => {
+                setDiscSpinning((prev) => !prev);
+                playSfx("click");
+              }}
+              aria-label={discSpinning ? "Pause spinning disc" : "Resume spinning disc"}
+              title="Click to pause/spin disc"
+              className={`mini-spin-cd mt-1 cursor-pointer ${!discSpinning ? "is-paused" : ""}`}
+            />
+          </div>
           {metadata.title_original && (
             <p className="mt-1.5 font-jp text-[15.5px] text-[var(--accent)]">
               {metadata.title_original}
@@ -245,7 +281,7 @@ export default function SongDetail({ song }: SongDetailProps) {
                 aria-label="Select primary language"
                 value={activeLanguage}
                 onChange={(e) => handleLanguageChange(e.target.value)}
-                className="border border-[var(--rule)] bg-transparent px-2.5 py-1.5 font-sans text-xs font-medium text-[var(--ink)] focus:border-[var(--ink)] focus:outline-none"
+                className="cursor-pointer border border-[var(--rule)] bg-transparent px-2.5 py-1.5 font-sans text-xs font-medium text-[var(--ink)] focus:border-[var(--ink)] focus:outline-none"
               >
                 {availableLanguages.map((lang, i) => (
                   <option
@@ -263,15 +299,18 @@ export default function SongDetail({ song }: SongDetailProps) {
                 <button
                   type="button"
                   aria-pressed={sideBySide}
-                  onClick={() => setSideBySide((prev) => !prev)}
-                  className={`border px-2.5 py-1.5 font-sans text-xs font-medium transition-colors ${
+                  onClick={() => {
+                    setSideBySide((prev) => !prev);
+                    playSfx("snap");
+                  }}
+                  className={`cursor-pointer border px-2.5 py-1.5 font-sans text-xs font-medium transition-colors ${
                     sideBySide
                       ? "border-[var(--ink)] bg-[var(--ink)] text-[var(--bg)]"
                       : "border-[var(--rule)] text-[var(--ink-muted)] hover:border-[var(--ink)] hover:text-[var(--ink)]"
                   }`}
-                  title="Side-by-side mode (shortcut: S)"
+                  title="Side-by-side booklet spread (shortcut: S)"
                 >
-                  Side-by-side [S]
+                  Booklet Spread [S]
                 </button>
               )}
 
@@ -279,8 +318,11 @@ export default function SongDetail({ song }: SongDetailProps) {
                 <select
                   aria-label="Select comparison language"
                   value={secondLanguage}
-                  onChange={(e) => setSecondLanguage(e.target.value)}
-                  className="border border-[var(--rule)] bg-transparent px-2 py-1.5 font-sans text-xs text-[var(--ink)] focus:border-[var(--ink)] focus:outline-none"
+                  onChange={(e) => {
+                    setSecondLanguage(e.target.value);
+                    playSfx("click");
+                  }}
+                  className="cursor-pointer border border-[var(--rule)] bg-transparent px-2 py-1.5 font-sans text-xs text-[var(--ink)] focus:border-[var(--ink)] focus:outline-none"
                 >
                   {availableLanguages
                     .filter((l) => l !== activeLanguage)
@@ -296,12 +338,34 @@ export default function SongDetail({ song }: SongDetailProps) {
                 </select>
               )}
 
+              {hasOriginalVisible && (
+                <button
+                  type="button"
+                  aria-pressed={verticalJp}
+                  onClick={() => {
+                    setVerticalJp((prev) => !prev);
+                    playSfx("snap");
+                  }}
+                  className={`cursor-pointer border px-2.5 py-1.5 font-mono text-xs transition-colors ${
+                    verticalJp
+                      ? "border-[var(--accent)] bg-[var(--accent)] text-white"
+                      : "border-[var(--accent)] text-[var(--accent)] hover:bg-[var(--accent-soft)]"
+                  }`}
+                  title="Toggle traditional vertical Japanese typesetting (shortcut: V)"
+                >
+                  {verticalJp ? "横 Yokogaki [V]" : "縦 Tategaki [V]"}
+                </button>
+              )}
+
               {hasRubyMarkup && (
                 <button
                   type="button"
                   aria-pressed={showFurigana}
-                  onClick={() => setShowFurigana((prev) => !prev)}
-                  className={`border px-2.5 py-1.5 font-sans text-xs transition-colors ${
+                  onClick={() => {
+                    setShowFurigana((prev) => !prev);
+                    playSfx("click");
+                  }}
+                  className={`cursor-pointer border px-2.5 py-1.5 font-sans text-xs transition-colors ${
                     showFurigana
                       ? "border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]"
                       : "border-[var(--rule)] text-[var(--ink-muted)]"
@@ -318,7 +382,7 @@ export default function SongDetail({ song }: SongDetailProps) {
                 <button
                   type="button"
                   onClick={() => updateFontScale(-0.05)}
-                  className="px-2 py-1 text-[var(--ink-muted)] hover:bg-[var(--paper-hover)] hover:text-[var(--ink)]"
+                  className="cursor-pointer px-2 py-1 text-[var(--ink-muted)] hover:bg-[var(--paper-hover)] hover:text-[var(--ink)]"
                   aria-label="Decrease font size"
                 >
                   A−
@@ -326,7 +390,7 @@ export default function SongDetail({ song }: SongDetailProps) {
                 <button
                   type="button"
                   onClick={() => updateFontScale(0.05)}
-                  className="border-l border-[var(--rule)] px-2 py-1 text-[var(--ink-muted)] hover:bg-[var(--paper-hover)] hover:text-[var(--ink)]"
+                  className="cursor-pointer border-l border-[var(--rule)] px-2 py-1 text-[var(--ink-muted)] hover:bg-[var(--paper-hover)] hover:text-[var(--ink)]"
                   aria-label="Increase font size"
                 >
                   A+
@@ -336,7 +400,7 @@ export default function SongDetail({ song }: SongDetailProps) {
               <button
                 type="button"
                 onClick={handleCopyFull}
-                className="border border-[var(--rule)] px-2.5 py-1 font-sans text-xs text-[var(--ink)] transition-colors hover:border-[var(--ink)]"
+                className="cursor-pointer border border-[var(--rule)] px-2.5 py-1 font-sans text-xs text-[var(--ink)] transition-colors hover:border-[var(--ink)]"
               >
                 {copiedFull ? "Copied" : "Copy"}
               </button>
@@ -359,26 +423,32 @@ export default function SongDetail({ song }: SongDetailProps) {
 
           {/* Lyrics Content */}
           {canAlignStanzas ? (
-            <div>
+            <div className="booklet-spread">
               {primaryStanzas.map((stanza, idx) => {
                 const isMarked = markedStanza === idx;
+                const isHovered = hoveredStanza === idx;
                 return (
                   <div
                     key={idx}
-                    onClick={() =>
-                      setMarkedStanza((prev) => (prev === idx ? null : idx))
-                    }
-                    className={`group mb-7 grid cursor-pointer grid-cols-[28px_1fr] gap-3 border-l-2 pl-2.5 transition-colors ${
+                    onMouseEnter={() => setHoveredStanza(idx)}
+                    onMouseLeave={() => setHoveredStanza(null)}
+                    onClick={() => {
+                      setMarkedStanza((prev) => (prev === idx ? null : idx));
+                      playSfx("click");
+                    }}
+                    className={`group mb-5 grid cursor-pointer grid-cols-[28px_1fr] gap-3 border-l-2 py-2 pl-2.5 pr-2 transition-colors ${
                       isMarked
-                        ? "border-[var(--accent)]"
-                        : "border-transparent hover:border-[var(--rule-strong)]"
+                        ? "border-[var(--accent)] bg-[var(--accent-soft)]"
+                        : isHovered
+                          ? "border-[var(--accent)] bg-[var(--accent-soft)]/70"
+                          : "border-transparent hover:border-[var(--rule-strong)]"
                     }`}
                     title="Click to bookmark stanza"
                   >
                     <span className="pt-1 font-mono text-[11px] text-[var(--ink-faint)] tabular">
                       {String(idx + 1).padStart(2, "0")}
                     </span>
-                    <div className="grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-7">
+                    <div className="grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-9">
                       <div
                         className={`lyric-body ${
                           activeLanguage === "original" ? "is-original" : ""
@@ -392,7 +462,7 @@ export default function SongDetail({ song }: SongDetailProps) {
                         </ReactMarkdown>
                       </div>
                       <div
-                        className={`lyric-body border-t border-dashed border-[var(--rule)] pt-3 text-[var(--ink-muted)] md:border-t-0 md:border-l md:border-solid md:pl-6 md:pt-0 ${
+                        className={`lyric-body border-t border-dashed border-[var(--rule)] pt-3 text-[var(--ink-muted)] md:border-t-0 md:border-l md:border-solid md:pl-7 md:pt-0 ${
                           secondLanguage === "original" ? "is-original" : ""
                         }`}
                       >
@@ -409,12 +479,12 @@ export default function SongDetail({ song }: SongDetailProps) {
               })}
             </div>
           ) : sideBySide ? (
-            /* Fallback 2-column when stanza counts differ */
-            <div className="grid grid-cols-1 gap-8 md:grid-cols-2 md:gap-9">
+            /* 2-column spread (also used when vertical Japanese mode is active) */
+            <div className="booklet-spread grid grid-cols-1 gap-8 md:grid-cols-2 md:gap-10">
               <div
                 className={`lyric-body space-y-6 ${
                   activeLanguage === "original" ? "is-original" : ""
-                }`}
+                } ${activeLanguage === "original" && verticalJp ? "tategaki-wrap" : ""}`}
               >
                 <ReactMarkdown
                   remarkPlugins={[remarkBreaks, remarkGfm]}
@@ -426,13 +496,25 @@ export default function SongDetail({ song }: SongDetailProps) {
               <div
                 className={`lyric-body space-y-6 border-t border-[var(--rule)] pt-6 text-[var(--ink-muted)] md:border-t-0 md:border-l md:pl-7 md:pt-0 ${
                   secondLanguage === "original" ? "is-original" : ""
-                }`}
+                } ${secondLanguage === "original" && verticalJp ? "tategaki-wrap" : ""}`}
               >
                 <ReactMarkdown
                   remarkPlugins={[remarkBreaks, remarkGfm]}
                   rehypePlugins={[rehypeRaw]}
                 >
                   {preprocessFurigana(secondaryContent)}
+                </ReactMarkdown>
+              </div>
+            </div>
+          ) : activeLanguage === "original" && verticalJp ? (
+            /* Single-language Traditional Vertical Japanese Mode */
+            <div className="border border-[var(--rule)] bg-[var(--paper)] p-5">
+              <div className="tategaki-wrap lyric-body is-original space-x-6 space-x-reverse">
+                <ReactMarkdown
+                  remarkPlugins={[remarkBreaks, remarkGfm]}
+                  rehypePlugins={[rehypeRaw]}
+                >
+                  {preprocessFurigana(primaryContent)}
                 </ReactMarkdown>
               </div>
             </div>
@@ -444,12 +526,13 @@ export default function SongDetail({ song }: SongDetailProps) {
                 return (
                   <div
                     key={idx}
-                    onClick={() =>
-                      setMarkedStanza((prev) => (prev === idx ? null : idx))
-                    }
-                    className={`mb-7 grid cursor-pointer grid-cols-[28px_1fr] gap-3 border-l-2 pl-2.5 transition-colors ${
+                    onClick={() => {
+                      setMarkedStanza((prev) => (prev === idx ? null : idx));
+                      playSfx("click");
+                    }}
+                    className={`mb-7 grid cursor-pointer grid-cols-[28px_1fr] gap-3 border-l-2 py-1 pl-2.5 transition-colors ${
                       isMarked
-                        ? "border-[var(--accent)]"
+                        ? "border-[var(--accent)] bg-[var(--accent-soft)]"
                         : "border-transparent hover:border-[var(--rule-strong)]"
                     }`}
                     title="Click to bookmark stanza"
@@ -477,9 +560,9 @@ export default function SongDetail({ song }: SongDetailProps) {
 
           {/* Marginalia / Translator Note */}
           {activeNote && (
-            <aside className="mt-10 border-l-2 border-[var(--accent)] bg-[var(--paper)] px-5 py-4 text-[15px] leading-relaxed text-[var(--ink-muted)]">
-              <p className="mb-1.5 font-sans text-[11.5px] font-semibold tracking-[0.03em] text-[var(--ink)]">
-                Translator Note · {getLanguageLabel(noteLanguage)}
+            <aside className="mt-10 border border-[var(--accent)] bg-[var(--accent-soft)] px-5 py-4 text-[15px] leading-relaxed text-[var(--ink)]">
+              <p className="mb-1.5 font-mono text-[10.5px] font-semibold uppercase tracking-[0.12em] text-[var(--accent)]">
+                Translator Margin Note · {getLanguageLabel(noteLanguage)}
               </p>
               <div className="prose prose-sm max-w-none font-serif text-[var(--ink-muted)]">
                 <ReactMarkdown
@@ -495,9 +578,11 @@ export default function SongDetail({ song }: SongDetailProps) {
           {/* Colophon */}
           <div className="mt-10 border-t border-[var(--rule)] pt-4 font-sans text-[12px] text-[var(--ink-faint)]">
             Shortcuts: <kbd className="font-mono">1–{availableLanguages.length}</kbd> switch language ·{" "}
-            <kbd className="font-mono">S</kbd> side-by-side ·{" "}
-            <kbd className="font-mono">F</kbd> toggle furigana ·{" "}
-            <kbd className="font-mono">T</kbd> theme · click a stanza to bookmark it.
+            <kbd className="font-mono">S</kbd> booklet spread ·{" "}
+            <kbd className="font-mono">V</kbd> vertical JP ·{" "}
+            <kbd className="font-mono">F</kbd> furigana ·{" "}
+            <kbd className="font-mono">/</kbd> index palette ·{" "}
+            <kbd className="font-mono">T</kbd> theme.
           </div>
         </section>
 

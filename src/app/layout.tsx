@@ -5,8 +5,10 @@ import {
   IBM_Plex_Sans,
   IBM_Plex_Mono,
 } from "next/font/google";
+import { getAllSongSummaries } from "@/lib/lyrics";
 import Navbar from "./components/Navbar";
 import BackToTop from "./components/BackToTop";
+import CommandPalette from "./components/CommandPalette";
 import "./globals.css";
 
 const newsreader = Newsreader({
@@ -34,7 +36,7 @@ const plexSans = IBM_Plex_Sans({
 const plexMono = IBM_Plex_Mono({
   variable: "--font-plex-mono",
   subsets: ["latin"],
-  weight: ["400", "500"],
+  weight: ["400", "500", "600"],
   display: "swap",
 });
 
@@ -59,6 +61,8 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const songs = getAllSongSummaries();
+
   return (
     <html
       lang="en"
@@ -89,6 +93,7 @@ export default function RootLayout({
           </div>
         </footer>
 
+        <CommandPalette songs={songs} />
         <BackToTop />
       </body>
     </html>
